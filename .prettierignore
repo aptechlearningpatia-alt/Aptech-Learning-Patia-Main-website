@@ -1,0 +1,10 @@
+.next/
+.next-e2e/
+node_modules/
+pnpm-lock.yaml
+playwright-report/
+test-results/
+src/payload-types.ts
+src/migrations/
+src/app/(payload)/admin/importMap.js
+DesignRules.md

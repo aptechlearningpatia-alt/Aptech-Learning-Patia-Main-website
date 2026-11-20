@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "learnhub",
+      "credentials": [{ "accessKey": "learnhub", "secretKey": "learnhub-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

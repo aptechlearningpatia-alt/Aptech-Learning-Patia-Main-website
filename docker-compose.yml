@@ -1,0 +1,63 @@
+# Local development services only. The app itself runs on the host via `pnpm dev`.
+name: learnhub
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: learnhub
+      POSTGRES_PASSWORD: learnhub
+      POSTGRES_DB: learnhub
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U learnhub -d learnhub']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # S3-compatible object storage for local dev (production uses Cloudflare R2).
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.47
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
+    ports:
+      - '8333:8333' # S3 API
+      - '8888:8888' # file browser (filer UI)
+    volumes:
+      - seaweeddata:/data
+      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  # One-shot: creates the buckets the app expects, then exits.
+  storage-init:
+    image: chrislusf/seaweedfs:4.47
+    depends_on:
+      - seaweedfs
+    restart: on-failure
+    entrypoint: >
+      /bin/sh -c "
+      until wget -q -O /dev/null http://seaweedfs:9333/cluster/status; do sleep 1; done;
+      sleep 3;
+      printf 's3.bucket.create -name learnhub-media\ns3.bucket.create -name learnhub-media-test\n'
+      | weed shell -master=seaweedfs:9333
+      "
+
+  mailpit:
+    image: axllent/mailpit:v1.31.5
+    restart: unless-stopped
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # web inbox
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:
+  seaweeddata:
