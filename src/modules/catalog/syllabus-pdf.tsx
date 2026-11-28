@@ -7,7 +7,7 @@ import { createFormat } from '@/i18n/format'
 import { catalogs } from '@/i18n/messages'
 import type { Course, Subject } from '@/payload-types'
 
-import { LEVELS, courseHref } from './programmes'
+import { courseHref, LEVELS, levelWeeks, offeredLevels } from './programmes'
 
 const s = StyleSheet.create({
   ...pdfStyles,
@@ -38,6 +38,9 @@ const s = StyleSheet.create({
   topics: { color: C.inkDim },
 })
 
+/** Average weeks in a month, to say a level's length in months as the brochures do. */
+const WEEKS_PER_MONTH = 52 / 12
+
 /** The printable syllabus for a course, built from its current data. */
 export function SyllabusDocument({
   course,
@@ -56,10 +59,23 @@ export function SyllabusDocument({
   const tl = createTranslator({ locale, messages: catalogs[locale], namespace: 'labels' })
   const format = createFormat(locale)
   const subject = typeof course.subject === 'object' ? (course.subject as Subject).name : ''
+  // A programme shows the length of every level it offers (the six-month course, the
+  // one-month internship); an older single-level course its one level and length.
+  const levels = offeredLevels(course.phases)
   const facts = [
-    [t('level'), tl(`level.${course.level}`)],
+    ...(levels.length
+      ? levels.map((level) => {
+          const weeks = levelWeeks(course.phases, level)
+          return [
+            tl(`level.${level}`),
+            t('levelLength', { months: Math.max(1, Math.round(weeks / WEEKS_PER_MONTH)), weeks }),
+          ]
+        })
+      : [
+          [t('level'), tl(`level.${course.level}`)],
+          [t('length'), t('weeks', { weeks: course.durationWeeks })],
+        ]),
     [t('subject'), subject],
-    [t('length'), t('weeks', { weeks: course.durationWeeks })],
     [t('live'), t('hours', { hours: course.teachingHours })],
     [
       t('practice'),

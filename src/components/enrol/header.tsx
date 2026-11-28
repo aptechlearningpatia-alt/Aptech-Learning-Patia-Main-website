@@ -33,8 +33,7 @@ export async function EnrolHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 font-display text-[1.3125rem] leading-none font-bold tracking-[-0.02em]"
         >
-          <BrandMark className="size-[1.875rem]" />
-          {settings.instituteName}
+          <BrandMark label={settings.instituteName} className="h-11 lg:h-11" />
         </Link>
         <span className="annot text-ink-soft max-sm:hidden">{t('crumb')}</span>
         <span className="ml-auto flex items-center gap-3">

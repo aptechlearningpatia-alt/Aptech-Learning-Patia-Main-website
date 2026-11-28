@@ -716,6 +716,151 @@
   }
 }
 
+/*
+ * Programme card illustrations (components/blueprint/programme-art.tsx). Each
+ * scene is drawn in one colour chosen by the programme's tone, with the brand
+ * yellow as its highlight. These colours are for the drawings only: they never
+ * carry text.
+ */
+:root {
+  --art-sun: #ffc20e;
+  --art-sun-deep: #c98a00;
+  --art-cream: #fff8e1;
+  --art-ink: #14121f;
+  --art-skin-warm: #f1b98c;
+  --art-skin-deep: #8a5a3c;
+}
+[data-art-tone='violet'] {
+  --art-tone: #6d4aff;
+  --art-light: #c4b6ff;
+  --art-deep: #24135e;
+}
+[data-art-tone='teal'] {
+  --art-tone: #0fa99b;
+  --art-light: #a4efe3;
+  --art-deep: #073f46;
+}
+[data-art-tone='coral'] {
+  --art-tone: #ff6b4a;
+  --art-light: #ffc7b5;
+  --art-deep: #6b1d10;
+}
+[data-art-tone='sky'] {
+  --art-tone: #2f8cff;
+  --art-light: #bcdcff;
+  --art-deep: #0a2a63;
+}
+[data-art-tone='indigo'] {
+  --art-tone: #4458e8;
+  --art-light: #bcc5ff;
+  --art-deep: #141c5c;
+}
+[data-art-tone='saffron'] {
+  --art-tone: #e08a00;
+  --art-light: #ffe08a;
+  --art-deep: #5c3a00;
+}
+
+@keyframes art-float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes art-grow {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1 0.86;
+  }
+}
+@keyframes art-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes art-pulse {
+  50% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+}
+@keyframes art-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  96% {
+    scale: 1 0.1;
+  }
+}
+@keyframes art-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes art-scan {
+  50% {
+    translate: 26px -4px;
+  }
+}
+@keyframes art-pop {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-art-tone]
+    :is(
+      .art-float,
+      .art-float-slow,
+      .art-grow,
+      .art-pulse,
+      .art-blink,
+      .art-spin,
+      .art-scan,
+      .art-pop
+    ) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art-float {
+    animation: art-float 4s ease-in-out infinite;
+  }
+  .art-float-slow {
+    animation: art-float 6.5s ease-in-out infinite;
+  }
+  .art-grow {
+    transform-origin: bottom !important;
+    animation: art-grow 3.6s ease-in-out infinite;
+  }
+  .art-flow {
+    animation: art-flow 1.6s linear infinite;
+  }
+  .art-pulse {
+    animation: art-pulse 2.8s ease-in-out infinite;
+  }
+  .art-blink {
+    animation: art-blink 4.5s ease-in-out infinite;
+  }
+  .art-spin {
+    animation: art-spin 14s linear infinite;
+  }
+  .art-scan {
+    animation: art-scan 5s ease-in-out infinite;
+  }
+  .art-pop {
+    transform-origin: bottom left !important;
+    animation: art-pop 3.2s ease-in-out infinite;
+  }
+}
+
 /* Range lines draw themselves as they scroll into view, where supported. */
 @supports (animation-timeline: view()) {
   .draw-on-view {
@@ -1170,15 +1315,35 @@
 .hero-cycle > span {
   grid-area: 1 / 1;
   opacity: 0;
-  animation: hero-cycle 9s infinite;
+  /* Each name holds for three seconds; `--n` names share the loop, `--i` is a name's turn. */
+  animation-duration: calc(var(--n, 1) * 3s);
+  animation-delay: calc(var(--i, 0) * 3s);
+  animation-iteration-count: infinite;
 }
-.hero-cycle > span:nth-child(2) {
-  animation-delay: 3s;
+/* A single name simply stays. */
+.hero-cycle-n1 > span {
+  opacity: 1;
 }
-.hero-cycle > span:nth-child(3) {
-  animation-delay: 6s;
+@keyframes hero-cycle-2 {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  9%,
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  54%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
 }
-@keyframes hero-cycle {
+.hero-cycle-n2 > span {
+  animation-name: hero-cycle-2;
+}
+@keyframes hero-cycle-3 {
   0% {
     opacity: 0;
     transform: translateY(0.4em);
@@ -1193,6 +1358,66 @@
     opacity: 0;
     transform: translateY(-0.4em);
   }
+}
+.hero-cycle-n3 > span {
+  animation-name: hero-cycle-3;
+}
+@keyframes hero-cycle-4 {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  4.5%,
+  22.5% {
+    opacity: 1;
+    transform: none;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+.hero-cycle-n4 > span {
+  animation-name: hero-cycle-4;
+}
+@keyframes hero-cycle-5 {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  3.6%,
+  18% {
+    opacity: 1;
+    transform: none;
+  }
+  21.6%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+.hero-cycle-n5 > span {
+  animation-name: hero-cycle-5;
+}
+@keyframes hero-cycle-6 {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  3%,
+  15% {
+    opacity: 1;
+    transform: none;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+.hero-cycle-n6 > span {
+  animation-name: hero-cycle-6;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-cycle > span:first-child {

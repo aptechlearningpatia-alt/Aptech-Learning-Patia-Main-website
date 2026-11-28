@@ -65,6 +65,7 @@ export default async function HomePage() {
       />
       <HomeHeroCourses
         programmes={homeProgrammes(programmes, settings.homeProgrammes)}
+        subjects={programmes}
         total={programmes.length}
       />
       <ServiceOffers />

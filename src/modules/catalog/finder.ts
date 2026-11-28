@@ -54,9 +54,10 @@ export type FinderAnswers = {
 
 /** The level each experience answer starts at. */
 export const IDEAL_LEVEL: Record<FinderExperience, Level> = {
-  none: 'beginner',
+  // No experience: the full six-month course. Some: the three-month one. In the field: the one-month internship.
+  none: 'advanced',
   some: 'intermediate',
-  in_field: 'advanced',
+  in_field: 'beginner',
 }
 
 /**
@@ -128,6 +129,7 @@ export type FinderProgramme = {
   tagline: string | null
   tone: SubjectTone
   art: ProgrammeArt
+  artVariant?: number
   goal: FinderGoal
   /** Offered levels, in order. */
   levels: Level[]
@@ -187,6 +189,7 @@ export function buildFinderCatalog({
         tagline: p.tagline,
         tone: p.tone,
         art: p.art,
+        artVariant: p.artVariant,
         goal: p.goal,
         levels: p.levels,
         weeks: p.weeks,
@@ -239,9 +242,9 @@ function candidates(programmes: readonly FinderProgramme[]): Candidate[] {
 /**
  * A candidate's score for (possibly partial) answers. Scores are compared left
  * to right and the higher one wins:
- * 1. its level is not above the one the experience starts at (none → Beginner,
- *    some → Intermediate, in the field → Advanced): never a harder level while
- *    an easier one is offered anywhere;
+ * 1. its level is not longer than the one the experience points to (none →
+ *    Advanced, some → Intermediate, in the field → Internship): never a longer
+ *    course while a shorter one that fits is offered anywhere;
  * 2. how well the programme fits the goal (GOAL_FIT: 3 = the goal itself);
  * 3. it has a batch that can be joined (open or upcoming);
  * 4. how close its level is to the experience's level;

@@ -70,7 +70,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: ' — LearnHub Admin',
+      titleSuffix: ' — Aptech Learning Admin',
     },
     components: {
       beforeDashboard: ['/components/admin/failed-jobs#FailedJobs'],

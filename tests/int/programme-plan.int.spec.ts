@@ -108,9 +108,11 @@ describe('Build your plan (M22)', () => {
     const ai = await programme('ai-and-machine-learning')
     const plan = await planOf(ai)
     expect(plan.levels).toEqual([
-      { level: 'beginner', weeks: 24, phases: 5, fee: '₹34,999', feeVaries: false },
-      { level: 'intermediate', weeks: 16, phases: 4, fee: '₹49,999', feeVaries: false },
-      { level: 'advanced', weeks: 12, phases: 3, fee: '₹64,999', feeVaries: false },
+      // The one-month internship (stored as `beginner`): four one-week phases.
+      { level: 'beginner', weeks: 4, phases: 4, fee: '₹4,999', feeVaries: false },
+      // Intermediate is the first three months of the six-month Advanced course.
+      { level: 'intermediate', weeks: 12, phases: 3, fee: '₹34,999', feeVaries: false },
+      { level: 'advanced', weeks: 24, phases: 6, fee: '₹64,999', feeVaries: false },
     ])
     expect(plan.feesByLevel).toBe(true)
     expect(plan.batches).toHaveLength(9)
@@ -119,8 +121,8 @@ describe('Build your plan (M22)', () => {
 
     const start = firstSampleStart(today)
     expect(plan.batches.find((b) => b.code === 'AIML-BEG-WKD')).toMatchObject({
-      fee: '₹34,999',
-      instalment: '₹11,667',
+      fee: '₹4,999',
+      instalment: '₹1,667',
       starts: format.startDay(start),
       days: format.dayPattern(['mon', 'wed', 'fri']),
       time: format.zonedTimeRange('19:00', 120, 'Asia/Kolkata', start),
@@ -244,7 +246,7 @@ describe('Build your plan (M22)', () => {
       const plan = await planOf(ai)
       expect(plan.levels[0]).toMatchObject({
         level: 'beginner',
-        fee: '₹34,999',
+        fee: '₹4,999',
         feeVaries: true,
       })
       expect(plan.feesByLevel).toBe(false)
@@ -256,7 +258,7 @@ describe('Build your plan (M22)', () => {
       await payload.update({
         collection: 'batches',
         id: batch.id,
-        data: { feeRupees: 34999 },
+        data: { feeRupees: 4999 },
         overrideAccess: true,
       })
     }
@@ -306,7 +308,7 @@ describe('Build your plan (M22)', () => {
       name: 'AI & Machine Learning Career Accelerator',
       alternateName: 'AI & Machine Learning',
       url: 'https://learnhub.test/programmes/ai-and-machine-learning',
-      educationalLevel: ['Beginner', 'Intermediate', 'Advanced'],
+      educationalLevel: ['Internship', 'Intermediate', 'Advanced'],
     })
 
     const json = JSON.stringify(ld)
@@ -324,7 +326,8 @@ describe('Build your plan (M22)', () => {
     expect(plan.batches).toEqual([])
     expect(plan.inclusions).toEqual([])
     for (const level of plan.levels) expect(level.fee).toBeNull()
-    expect(plan.levels.map((l) => l.level)).toEqual(['beginner', 'intermediate', 'advanced'])
-    expect(resolvePlan(plan, none)).toEqual({ level: 'beginner', type: null, batch: null })
+    // Cloud has no internship, so only its two course levels show.
+    expect(plan.levels.map((l) => l.level)).toEqual(['intermediate', 'advanced'])
+    expect(resolvePlan(plan, none)).toEqual({ level: 'intermediate', type: null, batch: null })
   })
 })

@@ -7,7 +7,7 @@ import { isProgramme } from '@/modules/catalog/programmes'
 const DEV_PASSWORD = process.env.SEED_PASSWORD || 'LearnHub-dev-123!'
 
 export const SEED_USERS: { email: string; name: string; role: Role }[] = [
-  { email: 'admin@learnhub.local', name: 'LearnHub Admin', role: 'admin' },
+  { email: 'admin@learnhub.local', name: 'Aptech Learning Admin', role: 'admin' },
   { email: 'staff@learnhub.local', name: 'Priya Staff', role: 'staff' },
   { email: 'ananya.rao@learnhub.local', name: 'Ananya Rao', role: 'instructor' },
   { email: 'student@learnhub.local', name: 'Sample Student', role: 'student' },

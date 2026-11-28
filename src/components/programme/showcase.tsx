@@ -5,7 +5,9 @@ import { getTranslations } from 'next-intl/server'
 import { Button } from '@/components/ui/button'
 import {
   type BatchType,
+  isCoursePhase,
   type Level,
+  phaseLevels,
   planHref,
   type ProgrammeDetail,
   programmeHref,
@@ -32,7 +34,9 @@ export async function ProgrammeShowcase({
     getTranslations('programme.showcase'),
     getTranslations('labels'),
   ])
-  const skills = programme.phases.flatMap((p) => p.skills)
+  // The course's own phases: the internship's four weeks are listed in its own level further down.
+  const phases = programme.phases.filter((p) => isCoursePhase(phaseLevels(p.weeks)))
+  const skills = phases.flatMap((p) => p.skills)
   return (
     <section
       aria-labelledby="programme-title"
@@ -65,7 +69,7 @@ export async function ProgrammeShowcase({
 
         <ProgrammeScene
           art={programme.art}
-          phases={programme.phases.map((p) => p.title)}
+          phases={phases.map((p) => p.title)}
           cloudLabels={skills.slice(0, 3)}
         />
 
@@ -111,7 +115,7 @@ export async function ProgrammeShowcase({
           )}
           <div>
             <dt className="text-[0.8125rem] text-ink/70">{t('build')}</dt>
-            <dd className="font-semibold">{t('projects', { count: programme.phases.length })}</dd>
+            <dd className="font-semibold">{t('projects', { count: phases.length })}</dd>
           </div>
         </dl>
         <Link

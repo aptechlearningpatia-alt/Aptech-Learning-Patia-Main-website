@@ -29,9 +29,11 @@ describe('sample programmes (M20)', () => {
     ])
   })
 
-  it('seeds four programmes with every level and batch type, and runs twice without duplicates', async () => {
+  it('seeds five programmes with every offered level and batch type, and runs twice without duplicates', async () => {
     const first = await seedProgrammes(payload)
-    expect(first.courses).toEqual({ created: 4, skipped: 0 })
+    expect(first.courses).toEqual({ created: 5, skipped: 0 })
+    // AI & ML and Data Science offer three levels (Internship, Intermediate, Advanced); Data
+    // Analyst, Full Stack and Cloud two. Three batch types each.
     expect(first.batches).toEqual({ created: 36, skipped: 0 })
 
     const totals = {
@@ -64,7 +66,11 @@ describe('sample programmes (M20)', () => {
       })
     ).docs[0]!
     expect(programme.tone).toBe('violet')
-    expect(programme.phases).toHaveLength(5)
+    // Six monthly modules of the course and the internship's four weeks.
+    expect(programme.phases).toHaveLength(10)
+    expect(levelWeeks(programme.phases, 'beginner')).toBe(4)
+    expect(levelWeeks(programme.phases, 'intermediate')).toBe(12)
+    expect(levelWeeks(programme.phases, 'advanced')).toBe(24)
 
     const batches = (
       await payload.find({
@@ -78,7 +84,7 @@ describe('sample programmes (M20)', () => {
     const beginnerWeekday = batches.find(
       (b) => b.level === 'beginner' && b.batchType === 'weekday',
     )!
-    expect(beginnerWeekday.feePaise).toBe(3_499_900)
+    expect(beginnerWeekday.feePaise).toBe(499_900)
     expect(beginnerWeekday.weekdays).toEqual(['mon', 'wed', 'fri'])
     const weeks = levelWeeks(programme.phases, 'beginner')
     const days =

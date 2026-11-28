@@ -3702,7 +3702,7 @@ export interface SiteSetting {
   tagline?: string | null;
   logo?: (number | null) | Media;
   /**
-   * Up to three published programmes, in the order the home page shows them. Leave empty to show the first three published programmes.
+   * Up to four published programmes, in the order the home page shows them. Leave empty to show the first four published programmes.
    */
   homeProgrammes?: (number | Course)[] | null;
   contactEmail?: string | null;

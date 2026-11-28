@@ -187,8 +187,13 @@ export const Courses: CollectionConfig = {
                     {
                       type: 'row',
                       fields: [
-                        { name: 'beginner', type: 'number', min: 1, max: 52 },
-                        { name: 'intermediate', type: 'number', min: 1, max: 52 },
+                        { name: 'beginner', label: 'Internship', type: 'number', min: 1, max: 52 },
+                        {
+                          name: 'intermediate',
+                          type: 'number',
+                          min: 1,
+                          max: 52,
+                        },
                         { name: 'advanced', type: 'number', min: 1, max: 52 },
                       ],
                     },

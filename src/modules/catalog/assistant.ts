@@ -1,6 +1,7 @@
 import { matchFaq, matchTopic, type Topic, TOPICS } from './assistant-topics'
 import {
   type BatchType,
+  fromBasicsLevel,
   INSTALMENT_COUNT,
   type Level,
   levelRoute,
@@ -53,6 +54,7 @@ export type AssistantProgramme = {
   tagline: string | null
   /** The mentor-reviewed project of each phase, in teaching order. */
   projects: string[]
+  /** A course that starts from the basics is offered (the Intermediate or Advanced level). */
   hasBeginner: boolean
 }
 
@@ -214,7 +216,8 @@ export function programmeAnswer(
   const route = (at: Level) => levelRoute(context.phases, at)
   switch (question) {
     case 'beginners': {
-      const first = route('beginner')[0]
+      const basics = fromBasicsLevel(context.levels)
+      const first = basics ? route(basics)[0] : undefined
       if (first) return { kind: 'beginnersYes', phase: first.title }
       const start = context.levels[0]
       return start ? { kind: 'beginnersNo', programme, level: start } : shared

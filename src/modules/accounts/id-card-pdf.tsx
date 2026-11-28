@@ -1,6 +1,6 @@
 import {
-  Circle,
   Document,
+  Image,
   Page,
   Path,
   renderToBuffer,
@@ -12,7 +12,7 @@ import {
 import { createTranslator } from 'next-intl'
 import type { ComponentProps } from 'react'
 
-import { BRAND_MARK } from '@/components/blueprint/brand-mark'
+import { LOGO_PNG } from '@/components/blueprint/logo-data'
 import { HEX } from '@/components/blueprint/palette'
 import { defaultLocale, type Locale } from '@/i18n/config'
 import { catalogs } from '@/i18n/messages'
@@ -29,7 +29,6 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { fontFamily: 'Helvetica-Bold', fontSize: 13, marginLeft: 6 },
   title: {
     fontFamily: 'Courier',
     fontSize: 7,
@@ -150,18 +149,11 @@ export function IdCardDocument({
       <Page size={{ width: 300, height: 440 }} wrap={false} style={s.page}>
         <View style={s.head}>
           <View style={s.row}>
-            <Svg width={18} height={18} viewBox="0 0 32 32">
-              <Circle {...BRAND_MARK.start} fill={HEX.yellow} />
-              <Path
-                d={BRAND_MARK.route}
-                fill="none"
-                stroke={HEX.yellow}
-                strokeWidth={3}
-                strokeLinecap="round"
-              />
-              <Circle {...BRAND_MARK.goal} fill="none" stroke={HEX.yellow} strokeWidth={3} />
-            </Svg>
-            <Line style={s.brand}>{brand}</Line>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- a PDF image, not an HTML one */}
+            <Image
+              src={LOGO_PNG.src}
+              style={{ height: 26, width: (26 * LOGO_PNG.width) / LOGO_PNG.height }}
+            />
           </View>
           <Line style={s.title}>{t('title')}</Line>
         </View>

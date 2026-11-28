@@ -43,8 +43,7 @@ export async function SiteFooter({ settings }: { settings: SiteSetting }) {
       <div className="container-page flex flex-wrap justify-between gap-8 pt-16 pb-8">
         <div className="flex flex-[1_1_18.75rem] flex-col gap-3.5">
           <p className="flex items-center gap-2.5 font-display text-[1.4375rem] leading-none font-bold tracking-[-0.02em]">
-            <BrandMark />
-            {name}
+            <BrandMark label={name} />
           </p>
           <p className="font-display text-[1.625rem] leading-[1.1] font-bold tracking-[-0.02em]">
             {t.rich('slogan', { line: (chunks) => <span className="block">{chunks}</span> })}

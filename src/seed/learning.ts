@@ -139,7 +139,7 @@ export async function seedLearning(payload: Payload): Promise<void> {
 const HOUR = 3_600_000
 
 /**
- * The sample learner's programme batch (M27): AI & ML, Intermediate, weekend,
+ * The sample learner's programme batch (M27): AI & ML, Beginner, weekend,
  * started about nine weeks before the seed runs, with practice accepted, under
  * way and still to come, two announcements and three links — the dashboard
  * board's state from real data. Idempotent: the batch is matched by code and

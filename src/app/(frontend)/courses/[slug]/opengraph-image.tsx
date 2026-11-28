@@ -20,11 +20,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     getTranslations('course'),
     getTranslations('labels'),
   ])
-  if (!course)
-    return new ImageResponse(
-      <OgCard brand={settings.instituteName} title={settings.instituteName} />,
-      size,
-    )
+  if (!course) return new ImageResponse(<OgCard title={settings.instituteName} />, size)
 
   const format = createFormat(locale)
   const fee = lowestFee(await listBatchesForCourse(course.id))
@@ -32,7 +28,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return new ImageResponse(
     (
       <OgCard
-        brand={settings.instituteName}
         kicker={tl('kind', { kind: category })}
         title={course.title}
         facts={[

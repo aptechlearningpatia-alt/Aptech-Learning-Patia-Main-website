@@ -184,7 +184,7 @@ const standardSupport =
 
 const completionCert = (requirements: string) => ({
   type: 'institute_completion' as const,
-  issuer: 'LearnHub (institute completion certificate)',
+  issuer: 'Aptech Learning (institute completion certificate)',
   requirements,
 })
 
@@ -197,7 +197,7 @@ const commonFaqs = [
   {
     question: 'Is this certificate an industry certification?',
     answer:
-      'No. It is a LearnHub completion certificate issued when you meet the stated requirements. External certifications are taken separately with the exam provider.',
+      'No. It is a Aptech Learning completion certificate issued when you meet the stated requirements. External certifications are taken separately with the exam provider.',
   },
 ]
 
@@ -931,7 +931,7 @@ export const courses: SeedCourse[] = [
     certificate: {
       type: 'external_prep',
       issuer:
-        'LearnHub completion certificate. SnowPro Core is a separate exam taken with Snowflake.',
+        'Aptech Learning completion certificate. SnowPro Core is a separate exam taken with Snowflake.',
       requirements: 'Attend at least 75% of classes and complete the project.',
     },
     faqs: commonFaqs,
@@ -1001,7 +1001,7 @@ export const courses: SeedCourse[] = [
     recordingsDays: 90,
     certificate: {
       type: 'external_prep',
-      issuer: 'LearnHub completion certificate. AZ-900 is a separate Microsoft exam.',
+      issuer: 'Aptech Learning completion certificate. AZ-900 is a separate Microsoft exam.',
       requirements: 'Attend at least 75% of classes and complete the deployment project.',
     },
     faqs: commonFaqs,

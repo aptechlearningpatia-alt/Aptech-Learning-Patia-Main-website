@@ -26,6 +26,7 @@ import * as migration_20261113_082604_m36_course_offer_price from './20261113_08
 import * as migration_20261113_092511_m36_fee_after_consultation from './20261113_092511_m36_fee_after_consultation';
 import * as migration_20261115_005314_m36_seat_request from './20261115_005314_m36_seat_request';
 import * as migration_20261115_155713_m37_home_programmes from './20261115_155713_m37_home_programmes';
+import * as migration_20261128_171154_aptech_learning_name from './20261128_171154_aptech_learning_name';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261115_155713_m37_home_programmes.up,
     down: migration_20261115_155713_m37_home_programmes.down,
-    name: '20261115_155713_m37_home_programmes'
+    name: '20261115_155713_m37_home_programmes',
+  },
+  {
+    up: migration_20261128_171154_aptech_learning_name.up,
+    down: migration_20261128_171154_aptech_learning_name.down,
+    name: '20261128_171154_aptech_learning_name'
   },
 ];

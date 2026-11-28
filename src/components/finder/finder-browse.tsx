@@ -59,11 +59,13 @@ export async function FinderBrowse({
               aria-labelledby={`finder-browse-${p.slug}`}
               className="flex w-full flex-col gap-3.5 rounded-2xl border border-rule bg-paper-raised p-6 transition-[translate,box-shadow] duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1.5"
             >
-              <div
-                aria-hidden
-                className="flex h-[5.25rem] items-center justify-center rounded-[1.125rem] bg-black"
-              >
-                <ProgrammeArt art={p.art} className="h-[3.875rem] w-[7.25rem] text-tone" />
+              <div aria-hidden className="aspect-[16/7] overflow-hidden rounded-[1.125rem]">
+                <ProgrammeArt
+                  art={p.art}
+                  tone={p.tone}
+                  variant={p.artVariant}
+                  className="size-full"
+                />
               </div>
               <p className="annot text-ink-soft">
                 {p.levels.map((level) => tl(`level.${level}`)).join(separator)}

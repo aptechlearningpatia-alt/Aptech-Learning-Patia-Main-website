@@ -21,10 +21,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     getTranslations('labels'),
   ])
   if (!course || !isProgramme(course))
-    return new ImageResponse(
-      <OgCard brand={settings.instituteName} title={settings.instituteName} />,
-      size,
-    )
+    return new ImageResponse(<OgCard title={settings.instituteName} />, size)
 
   const levels = offeredLevels(course.phases)
   const weeks = levels.map((level) => levelWeeks(course.phases, level))
@@ -38,7 +35,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return new ImageResponse(
     (
       <OgCard
-        brand={settings.instituteName}
         kicker={course.fullName || course.title}
         title={course.headline || course.title}
         facts={facts}

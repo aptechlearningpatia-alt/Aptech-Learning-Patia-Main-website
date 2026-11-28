@@ -5,9 +5,9 @@ import { resetUsers } from './helpers/db'
 test.describe('public site', () => {
   test('home page renders', async ({ page }) => {
     await page.goto('/')
-    await expect(page).toHaveTitle(/LearnHub/)
+    await expect(page).toHaveTitle(/Aptech Learning/)
     await expect(
-      page.getByRole('banner').getByRole('link', { name: 'LearnHub', exact: true }),
+      page.getByRole('banner').getByRole('link', { name: 'Aptech Learning', exact: true }),
     ).toBeVisible()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     // Copy only: this may run on an empty catalog, where the programme buttons are left out.

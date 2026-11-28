@@ -17,9 +17,11 @@ import { imageRef } from '@/lib/media'
 import { resolvePlan } from '@/modules/catalog/plan'
 import {
   BATCH_TYPES,
+  isCoursePhase,
   isProgramme,
   levelRoute,
   parsePlanParams,
+  phaseLevels,
   planHref,
   programmeHref,
 } from '@/modules/catalog/programmes'
@@ -128,7 +130,7 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
             slug={programme.slug}
             title={programme.title}
             levels={programme.levels}
-            projects={programme.phases.length}
+            projects={programme.phases.filter((p) => isCoursePhase(phaseLevels(p.weeks))).length}
             instituteName={settings.instituteName}
             requirements={course.certificate.requirements?.trim() || null}
             offer={false}
