@@ -7,6 +7,7 @@ import {
   firstSession,
   resetUsers,
 } from './helpers/db'
+import { logIn } from './helpers/auth'
 
 /** M12/M15: the class link and materials only ever reach enrolled learners, and only at the right time. */
 const run = Date.now()
@@ -22,13 +23,7 @@ const SLIDES = 'https://slides.example.test/week-1'
 // Browsers send fetch metadata; Payload only honours the session cookie with it.
 const sameOrigin = { 'Sec-Fetch-Site': 'same-origin' }
 
-async function signIn(page: Page, email: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'))
-}
+const signIn = (page: Page, email: string) => logIn(page, email, PASSWORD)
 
 const location = async (page: Page, path: string) => {
   const response = await page.request.get(path, { headers: sameOrigin, maxRedirects: 0 })

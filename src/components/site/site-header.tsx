@@ -2,13 +2,14 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { logoutAction } from '@/app/(frontend)/actions/auth'
-import { BrandMark } from '@/components/blueprint/brand-mark'
+import { siteLinks } from '@/modules/content/page-content'
 import { Button } from '@/components/ui/button'
-import type { User } from '@/payload-types'
+import type { SiteSetting, User } from '@/payload-types'
 
 import { type AccountLink, AccountMenu } from './account-menu'
 import { contactLinks } from './contact-links'
-import { MainNav, MobileMenu } from './main-nav'
+import { BrandLogo } from './brand-logo'
+import { MainNav, MobileMenu, type NavItem } from './main-nav'
 import { ThemeToggle } from './theme-toggle'
 
 const current =
@@ -37,20 +38,22 @@ export function accountLink(role: User['role'] | null): {
  * areas and the account move into a menu.
  */
 export async function SiteHeader({
-  instituteName,
+  settings,
   user,
 }: {
-  instituteName: string
+  /** Name, logo and header menu (Site settings, D141). */
+  settings: Pick<SiteSetting, 'instituteName' | 'logo' | 'headerLinks'>
   /** The signed-in user, or null for visitors. */
   user: Pick<User, 'name' | 'email' | 'role'> | null
 }) {
   const role = user?.role ?? null
   const t = await getTranslations('nav')
-  const nav = [
+  const instituteName = settings.instituteName
+  const nav: NavItem[] = siteLinks(settings.headerLinks, [
     { href: '/programmes', label: t('programmes') },
     { href: '/resources', label: t('resources'), also: ['/articles'] },
     { href: '/about', label: t('about') },
-  ]
+  ])
   const own = accountLink(role)
   const account = { href: own.href, label: t(own.label) }
   // The signed-in person's pages, for the account menu (their own area comes first).
@@ -77,7 +80,7 @@ export async function SiteHeader({
           href="/"
           className="flex shrink-0 items-center gap-2.5 font-display text-[1.375rem] leading-none font-bold tracking-[-0.02em] lg:text-[1.4375rem]"
         >
-          <BrandMark />
+          <BrandLogo logo={settings.logo} />
           {instituteName}
         </Link>
 

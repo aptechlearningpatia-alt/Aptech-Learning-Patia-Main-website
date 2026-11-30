@@ -76,6 +76,7 @@ export interface Config {
     'learning-paths': LearningPath;
     stories: Story;
     articles: Article;
+    'article-topics': ArticleTopic;
     pages: Page;
     banners: Banner;
     opportunities: Opportunity;
@@ -139,6 +140,7 @@ export interface Config {
     'learning-paths': LearningPathsSelect<false> | LearningPathsSelect<true>;
     stories: StoriesSelect<false> | StoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'article-topics': ArticleTopicsSelect<false> | ArticleTopicsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     banners: BannersSelect<false> | BannersSelect<true>;
     opportunities: OpportunitiesSelect<false> | OpportunitiesSelect<true>;
@@ -184,10 +186,12 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    'page-content': PageContent;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'page-content': PageContentSelect<false> | PageContentSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -283,11 +287,15 @@ export interface Course {
   /**
    * Illustration on cards and at the top of the page.
    */
-  art?: ('network' | 'chart' | 'code' | 'cloud') | null;
+  art?: ('network' | 'chart' | 'code' | 'cloud' | 'general') | null;
   /**
-   * The programme finder suggests this programme to people who pick this answer. Empty: worked out from the illustration (code → Build apps, chart → Work with data, network → Work with AI, cloud → Run cloud systems).
+   * e.g. "Work with AI". People who pick it are suggested this programme. Empty: the short name.
    */
-  finderGoal?: ('apps' | 'data' | 'ai' | 'cloud') | null;
+  finderGoalTitle?: string | null;
+  /**
+   * e.g. "Build models and LLM-powered tools". Empty: the tagline.
+   */
+  finderGoalLine?: string | null;
   /**
    * e.g. "AI & Machine Learning Career Accelerator".
    */
@@ -894,7 +902,10 @@ export interface Article {
    */
   slug?: string | null;
   excerpt: string;
-  topic?: ('career_guide' | 'interview_prep' | 'data' | 'ai' | 'full_stack' | 'cloud_devops') | null;
+  /**
+   * Blog topics are listed under Content → Blog topics.
+   */
+  topic?: (number | null) | ArticleTopic;
   /**
    * Illustration on the card when there is no cover photo.
    */
@@ -933,6 +944,28 @@ export interface Article {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-topics".
+ */
+export interface ArticleTopic {
+  id: number;
+  name: string;
+  /**
+   * Used in the page URL. Leave blank to generate it from the name.
+   */
+  slug?: string | null;
+  /**
+   * Cover drawing for its articles that have no photo or drawing of their own.
+   */
+  art?: ('path' | 'bars' | 'network' | 'code' | 'chat' | 'cloud') | null;
+  /**
+   * Lower numbers come first in the blog filter.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1077,7 +1110,7 @@ export interface Inquiry {
    */
   finder?: {
     who?: ('college' | 'graduate' | 'working' | 'job_seeking') | null;
-    goal?: ('apps' | 'data' | 'ai' | 'cloud') | null;
+    goal?: string | null;
     experience?: ('none' | 'some' | 'in_field') | null;
     schedule?: ('weekday' | 'weekend' | 'fast_track') | null;
     level?: ('beginner' | 'intermediate' | 'advanced') | null;
@@ -2281,6 +2314,10 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'article-topics';
+        value: number | ArticleTopic;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -2488,7 +2525,8 @@ export interface CoursesSelect<T extends boolean = true> {
   shortName?: T;
   tone?: T;
   art?: T;
-  finderGoal?: T;
+  finderGoalTitle?: T;
+  finderGoalLine?: T;
   fullName?: T;
   headline?: T;
   tagline?: T;
@@ -2805,6 +2843,18 @@ export interface ArticlesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-topics_select".
+ */
+export interface ArticleTopicsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  art?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3700,6 +3750,9 @@ export interface SiteSetting {
   id: number;
   instituteName: string;
   tagline?: string | null;
+  /**
+   * Shown before the name in the header and footer. A square image works best. Empty: the built-in mark.
+   */
   logo?: (number | null) | Media;
   /**
    * Up to three published programmes, in the order the home page shows them. Leave empty to show the first three published programmes.
@@ -3732,13 +3785,43 @@ export interface SiteSetting {
    * IANA timezone, e.g. Asia/Kolkata. Used when a batch has none.
    */
   defaultTimezone: string;
-  faqs?:
+  headerLinks?:
     | {
-        question: string;
-        answer: string;
+        label: string;
+        url: string;
         id?: string | null;
       }[]
     | null;
+  footerLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerSlogan?: string | null;
+  footerSloganLine?: string | null;
+  /**
+   * Addresses of the previous website (e.g. /about-us.php) and where they now lead, so old links and search results keep working. Pick a course, or type a page of this site. A course that is no longer published leads to /programmes.
+   */
+  redirects?:
+    | {
+        /**
+         * e.g. /contact-us.php
+         */
+        from: string;
+        course?: (number | null) | Course;
+        /**
+         * Used when no course is picked, e.g. /about
+         */
+        to?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Off: /stories and /instructors show "not found" and nothing links to them. Policy pages appear in the footer while they are published (Content → Pages).
+   */
+  showPeoplePages?: boolean | null;
   /**
    * While on, every course seat and career-service booking costs ₹0 (shown to people only once they enrol or book). Turn off to charge the normal fees again.
    */
@@ -3758,6 +3841,109 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The words on the home and About pages. Leave a field empty to show the built-in text.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-content".
+ */
+export interface PageContent {
+  id: number;
+  home?: {
+    /**
+     * The courses on the first screen are chosen in Site settings → Home page courses.
+     */
+    hero?: {
+      badge?: string | null;
+      /**
+       * The course names cycle after it, e.g. "Get *job-ready* in". Put *stars* around words to show them in the accent colour.
+       */
+      title?: string | null;
+      /**
+       * {count} is replaced by the number of live courses.
+       */
+      lede?: string | null;
+    };
+    services?: {
+      show?: boolean | null;
+      title?: string | null;
+      lede?: string | null;
+      cards?:
+        | {
+            title: string;
+            when?: string | null;
+            body: string;
+            get?: string | null;
+            action: 'book_resume' | 'book_mock' | 'advisor';
+            icon?: ('resume' | 'mock' | 'counselling' | 'path' | 'people' | 'star') | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    how?: {
+      show?: boolean | null;
+      title?: string | null;
+      lede?: string | null;
+      steps?:
+        | {
+            title: string;
+            body: string;
+            id?: string | null;
+          }[]
+        | null;
+      button?: string | null;
+    };
+    faq?: {
+      show?: boolean | null;
+      title?: string | null;
+      /**
+       * In an answer, {levels} is replaced by the level lengths and {batches} by the batch days and times, from the live courses.
+       */
+      items?:
+        | {
+            question: string;
+            answer: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
+  about?: {
+    /**
+     * Put *stars* around words to show them in the accent colour.
+     */
+    title?: string | null;
+    beliefs?: {
+      show?: boolean | null;
+      title?: string | null;
+      items?:
+        | {
+            title: string;
+            body: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * Days and times come from the live batches.
+     */
+    week?: {
+      show?: boolean | null;
+    };
+    promise?: {
+      show?: boolean | null;
+      title?: string | null;
+      items?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3797,13 +3983,31 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   address?: T;
   offlinePaymentInstructions?: T;
   defaultTimezone?: T;
-  faqs?:
+  headerLinks?:
     | T
     | {
-        question?: T;
-        answer?: T;
+        label?: T;
+        url?: T;
         id?: T;
       };
+  footerLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footerSlogan?: T;
+  footerSloganLine?: T;
+  redirects?:
+    | T
+    | {
+        from?: T;
+        course?: T;
+        to?: T;
+        id?: T;
+      };
+  showPeoplePages?: T;
   introOffer?:
     | T
     | {
@@ -3818,6 +4022,107 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         label?: T;
         url?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-content_select".
+ */
+export interface PageContentSelect<T extends boolean = true> {
+  home?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              badge?: T;
+              title?: T;
+              lede?: T;
+            };
+        services?:
+          | T
+          | {
+              show?: T;
+              title?: T;
+              lede?: T;
+              cards?:
+                | T
+                | {
+                    title?: T;
+                    when?: T;
+                    body?: T;
+                    get?: T;
+                    action?: T;
+                    icon?: T;
+                    id?: T;
+                  };
+            };
+        how?:
+          | T
+          | {
+              show?: T;
+              title?: T;
+              lede?: T;
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              button?: T;
+            };
+        faq?:
+          | T
+          | {
+              show?: T;
+              title?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+            };
+      };
+  about?:
+    | T
+    | {
+        title?: T;
+        beliefs?:
+          | T
+          | {
+              show?: T;
+              title?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+            };
+        week?:
+          | T
+          | {
+              show?: T;
+            };
+        promise?:
+          | T
+          | {
+              show?: T;
+              title?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+            };
       };
   updatedAt?: T;
   createdAt?: T;

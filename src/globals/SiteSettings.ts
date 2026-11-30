@@ -1,12 +1,28 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { isAdmin, isPublic } from '@/access'
 import { hasRole } from '@/access/roles'
 import { invalidateGlobalOnChange } from '@/lib/cache'
 import { audit } from '@/modules/audit/audit'
 import { DEFAULT_TIMEZONE, isValidTimeZone } from '@/lib/time'
+import { isSiteLink } from '@/modules/content/page-content'
 
 // E.164: + then country code and number, 8–15 digits total.
+
+/** A menu link: its words and where it goes (a page of this site, or a full https:// address). */
+const linkRow: Field = {
+  type: 'row',
+  fields: [
+    { name: 'label', type: 'text', required: true, maxLength: 40 },
+    {
+      name: 'url',
+      type: 'text',
+      required: true,
+      validate: (value: string | null | undefined) =>
+        (!!value && isSiteLink(value)) || 'Start with "/" (a page of this site) or "https://"',
+    },
+  ],
+}
 const E164 = /^\+[1-9]\d{7,14}$/
 
 /** Institute-wide details shown on the public site. Everything here is public. */
@@ -29,7 +45,15 @@ export const SiteSettings: GlobalConfig = {
         { name: 'tagline', type: 'text', maxLength: 160 },
       ],
     },
-    { name: 'logo', type: 'upload', relationTo: 'media' },
+    {
+      name: 'logo',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Shown before the name in the header and footer. A square image works best. Empty: the built-in mark.',
+      },
+    },
     {
       // D130: the courses change every few months, so staff choose the home page's three.
       name: 'homeProgrammes',
@@ -113,13 +137,82 @@ export const SiteSettings: GlobalConfig = {
         (!!value && isValidTimeZone(value)) || 'Enter a valid IANA timezone, e.g. Asia/Kolkata',
     },
     {
-      name: 'faqs',
-      type: 'array',
-      labels: { singular: 'FAQ', plural: 'General FAQs (home page)' },
+      type: 'collapsible',
+      label: 'Menus and footer',
+      admin: {
+        description:
+          'Links to pages of this site start with "/", e.g. /programmes or /about. Leave a list empty to show the built-in links.',
+      },
       fields: [
-        { name: 'question', type: 'text', required: true },
-        { name: 'answer', type: 'textarea', required: true },
+        {
+          name: 'headerLinks',
+          type: 'array',
+          label: 'Header menu',
+          maxRows: 6,
+          labels: { singular: 'Link', plural: 'Links' },
+          fields: [linkRow],
+        },
+        {
+          name: 'footerLinks',
+          type: 'array',
+          label: 'Footer "Explore" links',
+          maxRows: 10,
+          labels: { singular: 'Link', plural: 'Links' },
+          fields: [linkRow],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'footerSlogan', type: 'text', label: 'Footer slogan' },
+            { name: 'footerSloganLine', type: 'text', label: 'Footer slogan, second line' },
+          ],
+        },
       ],
+    },
+    {
+      name: 'redirects',
+      type: 'array',
+      label: 'Old addresses',
+      labels: { singular: 'Old address', plural: 'Old addresses' },
+      admin: {
+        initCollapsed: true,
+        description:
+          'Addresses of the previous website (e.g. /about-us.php) and where they now lead, so old links and search results keep working. Pick a course, or type a page of this site. A course that is no longer published leads to /programmes.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'from',
+              type: 'text',
+              required: true,
+              admin: { description: 'e.g. /contact-us.php' },
+              validate: (value: string | null | undefined) =>
+                (!!value && /^\/[^/\s][^\s]*$/.test(value.trim())) ||
+                'Start with "/", e.g. /about-us.php',
+            },
+            { name: 'course', type: 'relationship', relationTo: 'courses', maxDepth: 0 },
+            {
+              name: 'to',
+              type: 'text',
+              admin: { description: 'Used when no course is picked, e.g. /about' },
+              validate: (value: string | null | undefined) =>
+                !value || isSiteLink(value) || 'Start with "/" or "https://"',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'showPeoplePages',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Show the Stories and Mentors pages',
+      admin: {
+        description:
+          'Off: /stories and /instructors show "not found" and nothing links to them. Policy pages appear in the footer while they are published (Content → Pages).',
+      },
     },
     {
       name: 'introOffer',

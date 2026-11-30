@@ -61,6 +61,12 @@ export const envSchema = z
       .enum(['true', 'false'])
       .default('true')
       .transform((v) => v === 'true'),
+    /**
+     * Where JOBS_AUTORUN is off (the hosted site), an outside scheduler runs the
+     * jobs by calling /api/payload-jobs/run with `Authorization: Bearer <this>`
+     * (MIGRATION.md 2.4). At least 32 characters; without it only admins can.
+     */
+    CRON_SECRET: z.string().min(32).optional(),
 
     /**
      * Bunny Stream (lesson videos, M29), optional: the video library's id and its

@@ -9,6 +9,7 @@ import {
   firstSession,
   resetUsers,
 } from './helpers/db'
+import { logIn } from './helpers/auth'
 
 /** M16 + M17: a learner practises after class; their instructor reviews it; progress and the streak follow. */
 const run = Date.now()
@@ -19,13 +20,7 @@ const emails = {
   staff: `sam.${run}@e2e.test`,
 }
 
-async function signIn(page: Page, email: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'))
-}
+const signIn = (page: Page, email: string) => logIn(page, email, PASSWORD)
 
 test.describe.serial('practice', () => {
   test.beforeAll(async () => {
@@ -46,8 +41,8 @@ test.describe.serial('practice', () => {
     browser,
   }) => {
     await signIn(page, emails.learner)
-    await expect(page.getByText('0 of 1 required practice units done (0%)')).toBeVisible()
-    await page.getByRole('link', { name: 'Class 1: How the web works' }).first().click()
+    // The dashboard links straight to the open practice.
+    await page.locator('main a[href*="/practice/"]').first().click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('How the web works')
     await expectAccessible(page)
 

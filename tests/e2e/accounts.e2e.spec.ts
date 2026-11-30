@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { mailpitLink } from '../helpers/mailpit'
+import { expectAccessible } from './helpers/axe'
 import { createUser, resetUsers, seedSampleCatalog } from './helpers/db'
 
 const run = Date.now()
@@ -8,18 +9,20 @@ const PASSWORD = 'correct-horse-battery'
 
 async function register(page: Page, name: string, address: string) {
   await page.goto('/register')
-  await page.getByLabel('Your name').fill(name)
-  await page.getByLabel('Email', { exact: true }).fill(address)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByLabel(/I accept the/).check()
-  await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByText(`Check your inbox at ${address}.`, { exact: false })).toBeVisible()
+  const dialog = page.getByRole('dialog', { name: 'Create your account' })
+  await dialog.getByLabel('Full name').fill(name)
+  await dialog.getByLabel('Email', { exact: true }).fill(address)
+  await dialog.getByLabel('Phone').fill('9876543210')
+  await dialog.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await dialog.getByRole('button', { name: 'Create account' }).click()
+  await expect(dialog.getByRole('heading', { name: 'Check your inbox' })).toBeVisible()
+  await expect(dialog.getByText(address)).toBeVisible()
 }
 
 async function signIn(page: Page, address: string, password = PASSWORD) {
   await page.getByLabel('Email', { exact: true }).fill(address)
   await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Log in', exact: true }).click()
 }
 
 const linkIn = (address: string, path: string) =>
@@ -42,8 +45,19 @@ test.describe('student accounts', () => {
   })
 
   test('private pages send visitors to sign in and back', async ({ page }) => {
+    const address = `back.${run}@e2e.test`
+    await createUser({
+      email: address,
+      name: 'Back',
+      role: 'student',
+      password: PASSWORD,
+      verified: true,
+    })
     await page.goto('/account')
-    await expect(page).toHaveURL(/\/login\?next=%2Faccount$/)
+    // The log-in dialog opens over the home page; after logging in the visitor is back.
+    await expect(page.getByRole('dialog', { name: 'Welcome back' })).toBeVisible()
+    await signIn(page, address)
+    await expect(page).toHaveURL(/\/account$/)
   })
 
   test('register → confirm by email → sign in → edit profile → sign out', async ({ page }) => {
@@ -54,25 +68,22 @@ test.describe('student accounts', () => {
     await page.goto(new URL(verify!).pathname + new URL(verify!).search)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Email confirmed')
 
-    await page.getByRole('link', { name: 'Sign in' }).last().click()
+    // The confirmation page has the log-in form.
     await signIn(page, address)
-    // Students land on My learning; the profile is one tab away.
+    // First log-in: the welcome page with the new student ID, then the dashboard.
+    await expect(page).toHaveURL(/\/welcome/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Asha')
+    await expect(page.getByText(/^LH\d{2}-\d{5}$/)).toBeVisible()
+    await page.getByRole('link', { name: 'Go to my dashboard' }).click()
     await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('My learning')
-    await page.getByRole('link', { name: 'Profile and emails' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('My account')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Asha')
 
-    await page.getByLabel('Your timezone').selectOption('America/New_York')
-    await page.getByLabel('Class reminders').uncheck()
-    await page.getByRole('button', { name: 'Save changes' }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible()
-    await page.reload()
-    await expect(page.getByLabel('Your timezone')).toHaveValue('America/New_York')
-    await expect(page.getByLabel('Class reminders')).not.toBeChecked()
-
-    await page.getByRole('button', { name: 'Sign out' }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await page.goto('/account')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Profile & student ID')
+    await expectAccessible(page)
+    await page.getByRole('button', { name: 'Sign out of this device' }).click()
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
+    expect((await page.goto('/dashboard'))?.url()).toMatch(/auth=login|\/login/)
   })
 
   test('an unconfirmed account cannot sign in and can ask for a new link', async ({ page }) => {
@@ -112,7 +123,7 @@ test.describe('student accounts', () => {
     const reset = await linkIn(address, '/reset-password?token=')
     await page.goto(new URL(reset!).pathname + new URL(reset!).search)
     await page.getByLabel('New password').fill('a-brand-new-password')
-    await page.getByRole('button', { name: 'Save and sign in' }).click()
+    await page.getByRole('button', { name: 'Save and log in' }).click()
     await expect(page).toHaveURL(/\/account\?reset=1$/)
     await expect(page.getByText("Your password is changed and you're signed in.")).toBeVisible()
   })
@@ -142,18 +153,21 @@ test.describe('student accounts', () => {
     await page.goto('http://elsewhere.test/')
     await page.getByRole('link', { name: 'Open my learning' }).click()
     await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'My learning' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^Welcome/ })).toBeVisible()
   })
 
   test('sign in with Google (local mock provider)', async ({ page }) => {
     const address = `google.${run}@e2e.test`
-    await page.goto('/login?next=/courses')
+    await page.goto('/login?next=/programmes')
     await page.getByRole('link', { name: 'Continue with Google' }).click()
     await expect(page.getByRole('heading', { name: 'Mock Google sign-in' })).toBeVisible()
     await page.getByLabel('Email').fill(address)
     await page.getByLabel('Name').fill('Gita Google')
     await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(page).toHaveURL(/\/courses$/)
+    // A new Google account sees its student ID first, then carries on where it was going.
+    await expect(page).toHaveURL(/\/welcome\?next=%2Fprogrammes$/)
+    await page.getByRole('link', { name: 'Continue where you left off' }).click()
+    await expect(page).toHaveURL(/\/programmes$/)
     await page.goto('/account')
     await expect(page.getByRole('main').getByText(address)).toBeVisible()
   })

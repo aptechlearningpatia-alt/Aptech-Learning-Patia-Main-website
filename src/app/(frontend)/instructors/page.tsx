@@ -1,4 +1,4 @@
-import { PEOPLE_PAGES_SHOWN } from '@/modules/content/visibility'
+import { peoplePagesShown } from '@/modules/content/visibility'
 import { notFoundMetadata } from '@/i18n/metadata'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -21,14 +21,14 @@ import { listInstructors } from '@/modules/catalog/queries'
 import { contactLinks } from '@/components/site/contact-links'
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (!PEOPLE_PAGES_SHOWN) return notFoundMetadata()
+  if (!(await peoplePagesShown())) return notFoundMetadata()
   const t = await getTranslations('instructorsPage')
   return { title: t('title'), description: t('lede') }
 }
 
 /** Everyone who teaches, as mentor cards (Stories board), and the way to an advisor. */
 export default async function InstructorsPage() {
-  if (!PEOPLE_PAGES_SHOWN) notFound()
+  if (!(await peoplePagesShown())) notFound()
   const [instructors, locale, t, tn] = await Promise.all([
     listInstructors(),
     getLocale(),

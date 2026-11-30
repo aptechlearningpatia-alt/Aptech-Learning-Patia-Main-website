@@ -40,9 +40,9 @@ test.describe('light and dark theme', () => {
     // Moving to another page inside the site keeps it.
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Stories', exact: true })
+      .getByRole('link', { name: 'Programmes', exact: true })
       .click()
-    await expect(page).toHaveURL(/\/stories$/)
+    await expect(page).toHaveURL(/\/programmes$/)
     await expect(body(page)).toHaveCSS('background-color', DARK)
 
     // Back to light: remembered too, even when the device is set to dark.
@@ -60,7 +60,7 @@ test.describe('light and dark theme', () => {
 
     test('a stored choice is already in the page as sent', async ({ page, context, baseURL }) => {
       await context.addCookies([{ name: 'theme', value: 'dark', url: baseURL! }])
-      await page.goto('/courses')
+      await page.goto('/programmes')
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
       await expect(body(page)).toHaveCSS('background-color', DARK)
       await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
@@ -68,7 +68,7 @@ test.describe('light and dark theme', () => {
 
     test('without a choice the system setting applies', async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark' })
-      await page.goto('/courses')
+      await page.goto('/programmes')
       await expect(body(page)).toHaveCSS('background-color', DARK)
       await page.emulateMedia({ colorScheme: 'light' })
       await expect(body(page)).toHaveCSS('background-color', LIGHT)

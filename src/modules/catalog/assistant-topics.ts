@@ -8,7 +8,6 @@
 export const TOPICS = [
   'greeting',
   'whichProgramme',
-  'aiOrData',
   'beginners',
   'levels',
   'learn',
@@ -48,13 +47,6 @@ const RULES: [Topic, RegExp[]][] = [
     ],
   ],
   [
-    'aiOrData',
-    [
-      /\bai\b.*\bdata\b|\bdata\b.*\bai\b/,
-      /machine learning.*data science|data science.*machine learning/,
-    ],
-  ],
-  [
     'whichProgramme',
     [
       /which (programme|program|course|path|one)/,
@@ -86,7 +78,7 @@ const RULES: [Topic, RegExp[]][] = [
       /\bstack\b/,
       /\bskills?\b/,
       /languages?/,
-      /python|sql|react|aws|docker|kubernetes|excel|power bi|tableau|javascript/,
+      /do you teach|is .+ (covered|taught|included)/,
     ],
   ],
   [

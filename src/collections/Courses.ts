@@ -4,9 +4,8 @@ import { isStaff, isStaffOrPublished, staffOnlyField } from '@/access'
 import { seoFields, slugField, textList } from '@/fields'
 import { AUDIENCES, COURSE_LEVELS } from '@/modules/catalog/labels'
 import {
-  FINDER_GOAL_LABELS,
-  FINDER_GOALS,
   PHASE_KINDS,
+  PROGRAMME_ART_LABELS,
   PROGRAMME_ARTS,
 } from '@/modules/catalog/programmes'
 import { buildSearchText } from '@/modules/catalog/search'
@@ -112,20 +111,32 @@ export const Courses: CollectionConfig = {
                 {
                   name: 'art',
                   type: 'select',
-                  options: PROGRAMME_ARTS.map((value) => ({ value, label: capitalise(value) })),
+                  options: PROGRAMME_ARTS.map((value) => ({ value, label: PROGRAMME_ART_LABELS[value] })),
                   admin: { description: 'Illustration on cards and at the top of the page.' },
                 },
               ],
             },
             {
-              name: 'finderGoal',
-              type: 'select',
-              label: 'Programme finder: “I want to…”',
-              options: FINDER_GOALS.map((value) => ({ value, label: FINDER_GOAL_LABELS[value] })),
-              admin: {
-                description:
-                  'The programme finder suggests this programme to people who pick this answer. Empty: worked out from the illustration (code → Build apps, chart → Work with data, network → Work with AI, cloud → Run cloud systems).',
-              },
+              type: 'row',
+              fields: [
+                {
+                  name: 'finderGoalTitle',
+                  type: 'text',
+                  maxLength: 40,
+                  label: 'Programme finder: “I want to…” answer',
+                  admin: {
+                    description:
+                      'e.g. "Work with AI". People who pick it are suggested this programme. Empty: the short name.',
+                  },
+                },
+                {
+                  name: 'finderGoalLine',
+                  type: 'text',
+                  maxLength: 80,
+                  label: 'Line under the answer',
+                  admin: { description: 'e.g. "Build models and LLM-powered tools". Empty: the tagline.' },
+                },
+              ],
             },
             {
               name: 'fullName',

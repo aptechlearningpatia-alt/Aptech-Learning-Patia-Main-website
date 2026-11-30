@@ -1,6 +1,8 @@
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import type { Payload } from 'payload'
 
+import { seedPageContent } from './page-content'
+
 /**
  * SAMPLE content pages, guides, stories, banners and FAQs for development.
  * Policy texts are placeholders and must be replaced with approved wording
@@ -17,6 +19,8 @@ const pages: {
   kind: 'policy'
   summary: string
   markdown: string
+  /** Saved as a draft (not on the site). */
+  draft?: boolean
 }[] = [
   {
     slug: 'privacy',
@@ -58,6 +62,7 @@ Class links are personal. Recordings, where included, are for enrolled learners 
   },
   {
     slug: 'refund-policy',
+    draft: true,
     title: 'Refund policy',
     kind: 'policy',
     summary: 'When and how fees are refunded.',
@@ -77,6 +82,7 @@ Refunds go back to the original payment method within 7 working days of approval
   },
   {
     slug: 'referral-terms',
+    draft: true,
     title: 'Referral terms',
     kind: 'policy',
     summary: 'How referrals are counted and rewarded.',
@@ -208,29 +214,6 @@ const banners: { message: string; linkLabel: string; url?: string; course?: stri
   },
 ]
 
-const faqs = [
-  {
-    question: 'Do I need any experience?',
-    answer:
-      'Not for beginner courses. Each course page lists exactly what you need before you start.',
-  },
-  {
-    question: 'Are classes live or recorded?',
-    answer:
-      'Every class is live. Many courses also include recordings for a set period, shown on the course page.',
-  },
-  {
-    question: 'Can I study while working or in college?',
-    answer:
-      'Yes. Most batches run in the evening or at weekends; times are shown in your timezone.',
-  },
-  {
-    question: 'Do you guarantee a job?',
-    answer:
-      'No. We teach practical skills and help you build projects; we do not promise jobs or salaries.',
-  },
-]
-
 async function idBySlug(
   payload: Payload,
   collection: 'courses' | 'subjects' | 'instructors',
@@ -266,7 +249,8 @@ export async function seedContent(payload: Payload): Promise<void> {
         kind: page.kind,
         summary: page.summary,
         body: richText(page.markdown),
-        _status: 'published',
+        // Refunds and referrals aren't offered online yet (D135), so their policies start as drafts.
+        _status: page.draft ? 'draft' : 'published',
       },
       overrideAccess: true,
     })
@@ -339,10 +323,7 @@ export async function seedContent(payload: Payload): Promise<void> {
     }
   }
 
-  const settings = await payload.findGlobal({ slug: 'site-settings', overrideAccess: true })
-  if (!settings.faqs?.length) {
-    await payload.updateGlobal({ slug: 'site-settings', data: { faqs }, overrideAccess: true })
-  }
+  await seedPageContent(payload)
 
   payload.logger.info(
     `Seed: content — ${counts.pages} pages, ${counts.articles} articles, ${counts.stories} stories, ${counts.banners} banners created`,

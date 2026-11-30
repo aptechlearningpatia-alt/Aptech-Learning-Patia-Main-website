@@ -8,11 +8,12 @@ import { createFormat } from '@/i18n/format'
 import { env } from '@/lib/env'
 import { homeProgrammes, levelSpans } from '@/modules/catalog/programmes'
 import { getSiteSettings, listBatchTimings, listProgrammes } from '@/modules/catalog/queries'
+import { getPageContent } from '@/modules/content/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, t] = await Promise.all([getSiteSettings(), getTranslations('home')])
   const title = t('metaTitle', { name: settings.instituteName })
-  const description = t('metaDescription')
+  const description = settings.tagline?.trim() || t('metaDescription')
   return {
     title: { absolute: title },
     description,
@@ -36,12 +37,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * prices (D135).
  */
 export default async function HomePage() {
-  const [settings, programmes, timings, locale] = await Promise.all([
+  const [settings, programmes, timings, locale, content] = await Promise.all([
     getSiteSettings(),
     listProgrammes(),
     listBatchTimings(),
     getLocale(),
+    getPageContent(),
   ])
+  const home = content.home
   const format = createFormat(locale)
   const spans = levelSpans(programmes)
 
@@ -66,10 +69,11 @@ export default async function HomePage() {
       <HomeHeroCourses
         programmes={homeProgrammes(programmes, settings.homeProgrammes)}
         total={programmes.length}
+        content={home?.hero}
       />
-      <ServiceOffers />
-      <HowItWorks />
-      <HomeFaq spans={spans} timings={timings} format={format} />
+      <ServiceOffers content={home?.services} />
+      <HowItWorks content={home?.how} />
+      <HomeFaq spans={spans} timings={timings} format={format} content={home?.faq} />
     </>
   )
 }

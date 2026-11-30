@@ -46,9 +46,6 @@ export async function generateMetadata({
 /** Articles under one: same topic first, then the newest others. */
 const KEEP_READING = 3
 
-/** Article dates are calendar days in India time (the institute's zone). */
-const DATE_ZONE = 'Asia/Kolkata'
-
 /** The boards wrap headings and text plainly (the site's default balances headings). */
 const PLAIN_WRAP = 'block [&_:is(h1,h2,h3,p)]:text-wrap'
 
@@ -71,7 +68,8 @@ export default async function ArticlePage({ params }: PageProps<'/articles/[slug
     getSiteSettings(),
   ])
   const format = createFormat(locale)
-  const day = (iso: string) => format.date(todayIn(DATE_ZONE, new Date(iso)))
+  // Article dates are calendar days in the institute's own zone.
+  const day = (iso: string) => format.date(todayIn(settings.defaultTimezone, new Date(iso)))
   const card = toBlogArticle(article)
   const author = typeof article.author === 'object' ? (article.author as Instructor | null) : null
   // Programmes only: older single-level courses are retired from the public site (D98).
@@ -82,8 +80,8 @@ export default async function ArticlePage({ params }: PageProps<'/articles/[slug
   const updated = day(article.updatedAt)
   const others = articles.filter((a) => a.id !== article.id)
   const more = [
-    ...others.filter((a) => card.topic && a.topic === card.topic),
-    ...others.filter((a) => !card.topic || a.topic !== card.topic),
+    ...others.filter((a) => card.topic && a.topic?.slug === card.topic.slug),
+    ...others.filter((a) => !card.topic || a.topic?.slug !== card.topic.slug),
   ].slice(0, KEEP_READING)
   const community = settings.whatsappCommunityUrl
 
@@ -109,7 +107,7 @@ export default async function ArticlePage({ params }: PageProps<'/articles/[slug
                   <li aria-hidden>/</li>
                   <li>
                     <Link href={blogHref('/articles', card.topic)} className={CRUMB}>
-                      {tb(`topic.${card.topic}`)}
+                      {card.topic.name}
                     </Link>
                   </li>
                 </>
@@ -119,12 +117,9 @@ export default async function ArticlePage({ params }: PageProps<'/articles/[slug
           <div className="flex flex-col gap-[1.375rem] pt-6 motion-safe:animate-rise">
             <p className="annot flex items-center gap-2 text-ink-soft">
               {card.topic && (
-                <span
-                  aria-hidden
-                  className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT[card.topic])}
-                />
+                <span aria-hidden className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT)} />
               )}
-              {card.topic ? tb(`topic.${card.topic}`) : tb('noTopic')}
+              {card.topic ? card.topic.name : tb('noTopic')}
             </p>
             <h1 id="article-title" className="text-h1 leading-[1.15]">
               {article.title}

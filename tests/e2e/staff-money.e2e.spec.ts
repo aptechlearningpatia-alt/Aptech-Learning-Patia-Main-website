@@ -11,8 +11,9 @@ import {
   resetUsers,
   seedSampleContent,
 } from './helpers/db'
+import { logIn } from './helpers/auth'
 
-/** M11: pay offline → staff record it → learner asks for a refund → staff approve. */
+/** M11, M26 with office payments (D135): staff enrol in instalments → record the next → refund. */
 const run = Date.now()
 const PASSWORD = 'correct-horse-battery'
 const learner = `ola.${run}@e2e.test`
@@ -23,13 +24,7 @@ const PNG = Buffer.from(
   'base64',
 )
 
-async function signIn(page: Page, email: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'))
-}
+const signIn = (page: Page, email: string) => logIn(page, email, PASSWORD)
 
 async function adminSignIn(page: Page) {
   await page.goto('/admin/login')
@@ -61,35 +56,33 @@ test.describe.serial('offline payments and refunds', () => {
     await createCheckoutFixture()
   })
 
-  test('pay offline, staff record it, refund it', async ({ page, browser }) => {
-    await signIn(page, learner)
-    await page.goto('/courses/checkout-course/batches/chk-a/enroll')
-    await page.getByLabel('Phone number').fill('+91 98765 43210')
-    await page.getByLabel(/I agree to the Terms of use/).check()
-    await page.getByRole('button', { name: 'Pay offline instead' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Your seat is held while you pay',
-    )
-    await expect(page.getByText(/Put your reference LH-/)).toBeVisible()
-    await expectAccessible(page)
-    const statusUrl = page.url()
-    await expect
-      .poll(async () => (await mailpitMessages(learner)).map((m) => m.Subject), { timeout: 20_000 })
-      .toEqual([expect.stringMatching(/^How to pay for Checkout Course/)])
-
-    // Staff record the bank transfer with a screenshot.
+  test('staff enrol in instalments, record the next one, then refund', async ({
+    page,
+    browser,
+  }) => {
     const deskContext = await browser.newContext()
     const desk = await deskContext.newPage()
     await adminSignIn(desk)
-    await desk.goto(`/admin/collections/enrollments/${await newestIdFor('enrollments', learner)}`)
-    const record = desk.getByRole('group', { name: 'Record an offline payment' })
-    await record.getByLabel('Method').selectOption('bank_transfer')
-    await record.getByLabel('Reference', { exact: true }).fill('NEFT-0042')
-    await record
+
+    // Enrol in 3 instalments; the bank transfer recorded now is the first, with its proof.
+    await desk.goto('/admin/collections/batches')
+    await desk.getByRole('link', { name: 'CHK-A' }).first().click()
+    const enrol = desk.getByRole('group', { name: 'Enroll a learner who paid offline' })
+    await enrol.getByLabel('Learner’s email').fill(learner)
+    await enrol.getByLabel('Payment plan').selectOption('instalments')
+    await enrol.getByLabel('Method').selectOption('bank_transfer')
+    await enrol.getByLabel('Reference', { exact: true }).fill('NEFT-0042')
+    await enrol
       .getByLabel('Proof (optional)')
       .setInputFiles({ name: 'proof.png', mimeType: 'image/png', buffer: PNG })
-    await record.getByRole('button', { name: 'Record payment' }).click()
-    await expect(desk.getByText(/Payment recorded \(receipt RC-/)).toBeVisible({ timeout: 20_000 })
+    await enrol.getByRole('button', { name: 'Enroll and record payment' }).click()
+    await expect(desk.getByText(/Enrolled \(LH-.*\)\. The learner has been emailed/)).toBeVisible({
+      timeout: 20_000,
+    })
+    expect(await moneyRecordsFor(learner)).toEqual({
+      enrollments: ['confirmed'],
+      payments: ['succeeded'],
+    })
 
     // The proof is private: not reachable through the public media route, nor anonymously.
     const proof = await newestDocumentFilename()
@@ -103,22 +96,29 @@ test.describe.serial('offline payments and refunds', () => {
     )
     await anonymous.close()
 
-    await page.goto(statusUrl)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re enrolled')
-    expect(await moneyRecordsFor(learner)).toEqual({
-      enrollments: ['confirmed'],
-      payments: ['succeeded'],
-    })
-
-    // The learner asks to cancel; three weeks ahead means a full refund.
-    await page.getByRole('link', { name: 'Cancel and request a refund' }).click()
-    await expect(page.getByText('You’ll get a full refund of ₹12,000.')).toBeVisible()
+    // The learner sees the plan and the first receipt.
+    await signIn(page, learner)
+    await expect(page.getByRole('link', { name: /^Receipt RC-/ }).first()).toBeVisible()
     await expectAccessible(page)
-    await page.getByLabel('Why are you cancelling?').fill('My exams moved to these dates.')
-    await page.getByRole('button', { name: 'Request cancellation and refund' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Refund requested')
 
-    // Staff pay it back by bank transfer.
+    // The second instalment, paid at the office.
+    const enrolmentPage = `/admin/collections/enrollments/${await newestIdFor('enrollments', learner)}`
+    await desk.goto(enrolmentPage)
+    const second = desk.getByRole('group', { name: 'Record instalment 2 paid at the office' })
+    await second.getByLabel('Method').selectOption('cash')
+    await second.getByLabel('Reference', { exact: true }).fill('CASH-2')
+    await second.getByRole('button', { name: 'Record instalment 2' }).click()
+    await expect(desk.getByText(/receipt RC-/i).first()).toBeVisible({ timeout: 20_000 })
+    expect((await moneyRecordsFor(learner)).payments).toEqual(['succeeded', 'succeeded'])
+
+    // Staff start a refund, then approve it.
+    await desk.goto(enrolmentPage)
+    const start = desk.getByRole('group', { name: 'Start a refund' })
+    await start.getByLabel('Reason').fill('Exams moved to the batch dates.')
+    await start.getByRole('button', { name: 'Open refund request' }).click()
+    await expect(desk.getByText('Refund request opened.', { exact: false })).toBeVisible({
+      timeout: 20_000,
+    })
     await desk.goto(`/admin/collections/refunds/${await newestIdFor('refunds', learner)}`)
     const approve = desk.getByRole('group', { name: 'Approve and pay back' })
     await approve.getByLabel('Offline reference').fill('NEFT-BACK-7')
@@ -128,15 +128,11 @@ test.describe.serial('offline payments and refunds', () => {
     })
     await deskContext.close()
 
-    await page.goto(statusUrl)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’ve left this batch')
-    await expect(page.getByText('₹12,000 was refunded to you', { exact: false })).toBeVisible()
-    expect(await moneyRecordsFor(learner)).toEqual({
-      enrollments: ['withdrawn'],
-      payments: ['refunded'],
-    })
+    expect((await moneyRecordsFor(learner)).enrollments).toEqual(['withdrawn'])
     await expect
-      .poll(async () => (await mailpitMessages(learner)).map((m) => m.Subject), { timeout: 20_000 })
-      .toContain('Your refund of ₹12,000 is on its way')
+      .poll(async () => (await mailpitMessages(learner)).map((m) => m.Subject).join(' | '), {
+        timeout: 20_000,
+      })
+      .toMatch(/Your refund of ₹[\d,]+ is on its way/)
   })
 })

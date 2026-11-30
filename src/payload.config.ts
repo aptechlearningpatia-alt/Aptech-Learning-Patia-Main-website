@@ -46,9 +46,11 @@ import { SeatHolds } from './collections/SeatHolds'
 import { Stories } from './collections/Stories'
 import { Media } from './collections/Media'
 import { Subjects } from './collections/Subjects'
+import { ArticleTopics } from './collections/ArticleTopics'
 import { SupportMessages } from './collections/SupportMessages'
 import { SupportRequests } from './collections/SupportRequests'
 import { Users } from './collections/Users'
+import { PageContent } from './globals/PageContent'
 import { SiteSettings } from './globals/SiteSettings'
 import { classRemindersTask } from './jobs/class-reminders'
 import { expireSeatHoldsTask } from './jobs/expire-seat-holds'
@@ -58,6 +60,7 @@ import { sendEmailTask } from './jobs/send-email'
 import { hasRole } from './access/roles'
 import { addServiceTables } from './lib/db-tables'
 import { env, isLocalDatabase } from './lib/env'
+import { isSchedulerCall } from './lib/jobs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -70,7 +73,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: ' — LearnHub Admin',
+      titleSuffix: ' — Admin',
     },
     components: {
       beforeDashboard: ['/components/admin/failed-jobs#FailedJobs'],
@@ -86,6 +89,7 @@ export default buildConfig({
     LearningPaths,
     Stories,
     Articles,
+    ArticleTopics,
     Pages,
     Banners,
     Opportunities,
@@ -120,7 +124,7 @@ export default buildConfig({
     AuditLogs,
     AnalyticsEvents,
   ],
-  globals: [SiteSettings],
+  globals: [SiteSettings, PageContent],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {
@@ -161,7 +165,8 @@ export default buildConfig({
     deleteJobOnComplete: true,
     access: {
       queue: ({ req }) => hasRole(req.user, 'admin', 'staff'),
-      run: ({ req }) => hasRole(req.user, 'admin'),
+      // Admins, or the outside scheduler on the hosted site (MIGRATION.md 2.4).
+      run: ({ req }) => hasRole(req.user, 'admin') || isSchedulerCall(req.headers),
       cancel: ({ req }) => hasRole(req.user, 'admin'),
     },
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({

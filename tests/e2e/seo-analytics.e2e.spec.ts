@@ -53,16 +53,16 @@ test.describe('SEO, installability and analytics', () => {
 
   test('the sitemap lists published pages and never drafts', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text()
-    expect(xml).toContain('/courses/python-with-machine-learning</loc>')
-    expect(xml).toContain('/learning-paths/btech-student</loc>')
     expect(xml).toContain('/privacy</loc>')
-    expect(xml).not.toContain('generative-ai-for-developers')
-    // Programmes at their own address (the old one redirects); their batch pages stay.
-    for (const p of programmes) {
-      expect(xml).toContain(`${programmeHref(p.slug)}</loc>`)
-      expect(xml).not.toContain(`/courses/${p.slug}</loc>`)
-    }
-    expect(xml).toContain(`${batchPath('ai-and-machine-learning', 'AIML-BEG-WKD')}</loc>`)
+    expect(xml).toContain('/about</loc>')
+    expect(xml).toContain('/articles/switching-careers-into-data</loc>')
+    // Programmes at their own address; drafts, older courses, batch pages and hidden pages never.
+    for (const p of programmes)
+      if (p.draft) expect(xml).not.toContain(`${programmeHref(p.slug)}</loc>`)
+      else expect(xml).toContain(`${programmeHref(p.slug)}</loc>`)
+    expect(xml).not.toContain('/courses/')
+    expect(xml).not.toContain('/stories</loc>')
+    expect(xml).not.toContain('/refund-policy</loc>')
   })
 
   test('robots.txt keeps the admin out and points to the sitemap', async ({ request }) => {
@@ -71,29 +71,8 @@ test.describe('SEO, installability and analytics', () => {
     expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/)
   })
 
-  test('course pages have canonical, Open Graph and Course structured data', async ({ page }) => {
-    await page.goto('/courses/sql-for-data-analysis')
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      /\/courses\/sql-for-data-analysis$/,
-    )
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      'content',
-      'SQL for Data Analysis',
-    )
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-      'content',
-      /opengraph-image/,
-    )
-    const jsonLd = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').first().textContent())!,
-    )
-    expect(jsonLd['@type']).toBe('Course')
-    expect(jsonLd.hasCourseInstance.length).toBeGreaterThan(0)
-  })
-
   test('the social card image renders', async ({ request, page }) => {
-    await page.goto('/courses/sql-for-data-analysis')
+    await page.goto('/')
     const image = await page.locator('meta[property="og:image"]').getAttribute('content')
     const response = await request.get(new URL(image!).pathname)
     expect(response.headers()['content-type']).toBe('image/png')
@@ -106,14 +85,6 @@ test.describe('SEO, installability and analytics', () => {
       const response = await request.get(icon.src)
       expect(response.headers()['content-type'], icon.src).toBe('image/png')
     }
-  })
-
-  test('viewing a course records an anonymous course_view event', async ({ page }) => {
-    const before = await countAnalyticsEvents('course_view')
-    await page.goto('/courses/java-programming')
-    await expect
-      .poll(() => countAnalyticsEvents('course_view'), { timeout: 15_000 })
-      .toBe(before + 1)
   })
 
   test('programme pages have their own address, social card and Course structured data — without prices', async ({
@@ -192,41 +163,26 @@ test.describe('SEO, installability and analytics', () => {
     }
   })
 
-  test('old course addresses of programmes move permanently; older courses and batch pages stay', async ({
+  test('old course and batch addresses move permanently to the programme; older courses leave the site', async ({
     request,
   }) => {
     const get = (path: string) => request.get(path, { maxRedirects: 0 })
     const moved = await get('/courses/ai-and-machine-learning')
     expect(moved.status()).toBe(308)
     expect(moved.headers().location).toMatch(/\/programmes\/ai-and-machine-learning$/)
-    // A plan chosen in an old link is kept.
-    const withPlan = await get('/courses/ai-and-machine-learning?level=advanced&type=weekend')
-    expect(withPlan.status()).toBe(308)
-    expect(withPlan.headers().location).toMatch(
-      /\/programmes\/ai-and-machine-learning\?level=advanced&type=weekend$/,
-    )
-
-    expect((await get('/courses/sql-for-data-analysis')).status()).toBe(200)
-    expect((await get(batchPath('ai-and-machine-learning', 'AIML-BEG-WKD'))).status()).toBe(200)
-    // The checkout asks a visitor to sign in first.
+    // A batch page carried a fee: it now leads to the course page (D135).
+    const batch = await get(batchPath('ai-and-machine-learning', 'AIML-BEG-WKD'))
+    expect(batch.status()).toBe(308)
+    expect(batch.headers().location).toMatch(/\/programmes\/ai-and-machine-learning$/)
+    // No online enrolment: the enrol address leads back to the course.
     const enrol = await get(enrolPath('ai-and-machine-learning', 'AIML-BEG-WKD'))
-    expect(enrol.status()).toBe(307)
-    expect(enrol.headers().location).toMatch(/\/login\?next=/)
-
-    // No page of its own yet: the programme cards on the home page.
-    const index = await get('/programmes')
-    expect(index.status()).toBe(307)
-    expect(index.headers().location).toMatch(/\/#programmes$/)
-
+    expect([307, 308]).toContain(enrol.status())
+    // An older course is only for its own learners.
+    expect((await get('/courses/sql-for-data-analysis')).status()).toBe(307)
+    expect((await get('/programmes')).status()).toBe(200)
     // Cannot: an older course or an unknown slug is no programme.
     expect((await get('/programmes/sql-for-data-analysis')).status()).toBe(404)
     expect((await get('/programmes/no-such-programme')).status()).toBe(404)
-  })
-
-  test('an old course link to its batches lands on Build your plan', async ({ page }) => {
-    await page.goto('/courses/ai-and-machine-learning#batches')
-    await expect(page).toHaveURL(/\/programmes\/ai-and-machine-learning#batches$/)
-    await expect(page.getByRole('region', { name: 'Build your plan.', exact: true })).toBeInViewport()
   })
 
   test('viewing a programme records an anonymous course_view event', async ({ page }) => {

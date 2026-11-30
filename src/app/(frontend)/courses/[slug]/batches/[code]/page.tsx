@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { Dimension } from '@/components/blueprint/dimension'
@@ -13,7 +13,13 @@ import { ViewerTime } from '@/components/site/viewer-time'
 import { Button } from '@/components/ui/button'
 import { createFormat } from '@/i18n/format'
 import { getCurrentUser } from '@/modules/accounts/current-user'
-import { courseBatchesHref, courseHref, enrolPath, isProgramme } from '@/modules/catalog/programmes'
+import {
+  courseBatchesHref,
+  courseHref,
+  enrolPath,
+  isProgramme,
+  programmeHref,
+} from '@/modules/catalog/programmes'
 import { getBatchByCode, getCourseBySlug, listSubjects } from '@/modules/catalog/queries'
 import { maySeeOlderCourse, RETIRED_CATALOGUE_TARGET } from '@/modules/catalog/retired'
 import { subjectTone } from '@/modules/catalog/tones'
@@ -34,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load(params)
   if (!data) return notFoundMetadata()
   const { course, view } = data
+  if (isProgramme(course)) permanentRedirect(programmeHref(course.slug ?? ''))
   const [t, locale] = await Promise.all([getTranslations('meta'), getLocale()])
   const format = createFormat(locale)
   const title = t('batchTitle', { course: course.title, date: format.date(view.startDate) })
@@ -54,8 +61,10 @@ export default async function BatchPage({ params }: Props) {
   const data = await load(params)
   if (!data) notFound()
   const { course, view, instructors } = data
-  // Programme batches stay public ("Batch details" in Build your plan); an older course's only for its own learners and staff (D98).
-  if (!isProgramme(course) && !(await maySeeOlderCourse(await getCurrentUser(), course.id)))
+  // A programme's batch is chosen on the call, and its fee isn't shown publicly (D135): its course page.
+  if (isProgramme(course)) permanentRedirect(programmeHref(course.slug ?? ''))
+  // An older course's batch only for its own learners and staff (D98).
+  if (!(await maySeeOlderCourse(await getCurrentUser(), course.id)))
     redirect(RETIRED_CATALOGUE_TARGET)
   const [locale, t, tc, subjects] = await Promise.all([
     getLocale(),

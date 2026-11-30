@@ -19,9 +19,18 @@ export type BatchType = (typeof BATCH_TYPES)[number]
 export const PHASE_KINDS = ['foundation', 'core', 'specialisation', 'capstone'] as const
 export type PhaseKind = (typeof PHASE_KINDS)[number]
 
-/** Illustrations a programme can show on its cards and at the top of its page. */
-export const PROGRAMME_ARTS = ['network', 'chart', 'code', 'cloud'] as const
+/** Illustrations a programme can show on its cards and at the top of its page ("general" fits any subject, D144). */
+export const PROGRAMME_ARTS = ['network', 'chart', 'code', 'cloud', 'general'] as const
 export type ProgrammeArt = (typeof PROGRAMME_ARTS)[number]
+
+/** Admin labels for the illustrations: what each picture shows. */
+export const PROGRAMME_ART_LABELS: Record<ProgrammeArt, string> = {
+  network: 'Network of nodes (e.g. AI)',
+  chart: 'Bar chart (e.g. data)',
+  code: 'Code windows (e.g. software)',
+  cloud: 'Cloud over servers (e.g. cloud, DevOps)',
+  general: 'Stacked layers (any subject)',
+}
 
 /** How many parts a fee can be paid in. */
 export const INSTALMENT_COUNT = 3
@@ -93,33 +102,12 @@ export function syllabusHref(slug: string): string {
 /** The programme finder's address (four questions → a programme, level and batch; M23). */
 export const FINDER_PATH = '/programme-finder'
 
-/** What a learner wants to do — the programme finder's "I want to…" — and so the programme that fits. */
-export const FINDER_GOALS = ['apps', 'data', 'ai', 'cloud'] as const
-export type FinderGoal = (typeof FINDER_GOALS)[number]
-
-/** Admin labels for the finder goals (public pages use the message catalog). */
-export const FINDER_GOAL_LABELS: Record<FinderGoal, string> = {
-  apps: 'Build apps',
-  data: 'Work with data',
-  ai: 'Work with AI',
-  cloud: 'Run cloud systems',
-}
-
-/** The goal an illustration stands for, used when staff leave a programme's finder goal empty. */
-const ART_GOALS: Record<ProgrammeArt, FinderGoal> = {
-  code: 'apps',
-  chart: 'data',
-  network: 'ai',
-  cloud: 'cloud',
-}
-
-/** The finder goal a programme fits: the one staff chose, else the one its illustration stands for. */
-export function programmeGoal(
-  finderGoal: FinderGoal | null | undefined,
-  art: ProgrammeArt,
-): FinderGoal {
-  return finderGoal ?? ART_GOALS[art]
-}
+/**
+ * The programme finder's "I want to…" answer (D142): each published programme
+ * is one answer, so the goal is the programme's slug. Its words come from the
+ * course (`finderGoalTitle`, `finderGoalLine`), else its short name and tagline.
+ */
+export type FinderGoal = string
 
 /** A plan picked on a programme page, as URL parameters (M23's finder links with them). */
 export type PlanParams = { level: Level | null; type: BatchType | null; batch: string | null }
@@ -232,7 +220,8 @@ export type ProgrammeSource = Pick<
   | 'tagline'
   | 'tone'
   | 'art'
-  | 'finderGoal'
+  | 'finderGoalTitle'
+  | 'finderGoalLine'
   | 'careerPaths'
   | 'phases'
   | 'labs'
@@ -251,8 +240,12 @@ export type ProgrammeSummary = {
   tagline: string | null
   tone: SubjectTone
   art: ProgrammeArt
-  /** The programme finder goal it fits (programmeGoal). */
+  /** The programme finder's answer for it: its slug (D142). */
   goal: FinderGoal
+  /** That answer's words: "Work with AI", else the short name. */
+  goalTitle: string
+  /** One line under it, else the tagline. */
+  goalLine: string | null
   /** Levels with at least one phase, in order. */
   levels: Level[]
   /** Weeks at each level (0 = not offered). */
@@ -304,7 +297,9 @@ export function toProgrammeSummary(course: ProgrammeSource, index: number): Prog
     tagline: course.tagline || null,
     tone: course.tone ?? PROGRAMME_TONES[index % PROGRAMME_TONES.length]!,
     art,
-    goal: programmeGoal(course.finderGoal, art),
+    goal: slug,
+    goalTitle: course.finderGoalTitle?.trim() || course.shortName || course.title,
+    goalLine: course.finderGoalLine?.trim() || course.tagline || null,
     levels: offeredLevels(phases),
     weeks: {
       beginner: levelWeeks(phases, 'beginner'),

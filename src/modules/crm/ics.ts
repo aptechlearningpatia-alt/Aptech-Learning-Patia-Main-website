@@ -45,7 +45,7 @@ export function buildIcs(event: CalendarEvent, now = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//LearnHub//Demo booking//EN',
+    'PRODID:-//Institute site//Demo booking//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

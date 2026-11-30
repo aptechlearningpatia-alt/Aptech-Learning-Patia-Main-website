@@ -6,17 +6,17 @@ import { Community } from '@/components/home/community'
 import { BlogSection } from '@/components/resources/blog'
 import { getSiteSettings } from '@/modules/catalog/queries'
 import { blogHref, parseTopicParam, SHOW_ALL_PARAM } from '@/modules/content/blog'
-import { listBlogArticles } from '@/modules/content/queries'
+import { listArticleTopics, listBlogArticles } from '@/modules/content/queries'
 
 export async function generateMetadata({
   searchParams,
 }: PageProps<'/articles'>): Promise<Metadata> {
-  const [query, t, tb] = await Promise.all([
+  const [query, t, topics] = await Promise.all([
     searchParams,
     getTranslations('articles'),
-    getTranslations('resources.blog'),
+    listArticleTopics(),
   ])
-  const topic = parseTopicParam(query.topic)
+  const topic = parseTopicParam(query.topic, topics)
   if (!topic) {
     return {
       title: t('metaTitle'),
@@ -24,7 +24,7 @@ export async function generateMetadata({
       alternates: { canonical: '/articles' },
     }
   }
-  const name = tb(`topic.${topic}`)
+  const name = topic.name
   return {
     title: t('metaTopicTitle', { topic: name }),
     description: t('metaTopicDescription', { topic: name }),
@@ -42,9 +42,10 @@ const PLAIN_WRAP = 'block [&_:is(h1,h2,h3,p)]:text-wrap'
  * canonical address.
  */
 export default async function ArticlesPage({ searchParams }: PageProps<'/articles'>) {
-  const [query, articles, settings, t, tb] = await Promise.all([
+  const [query, articles, topics, settings, t, tb] = await Promise.all([
     searchParams,
     listBlogArticles(),
+    listArticleTopics(),
     getSiteSettings(),
     getTranslations('articles'),
     getTranslations('resources.blog'),
@@ -92,7 +93,8 @@ export default async function ArticlesPage({ searchParams }: PageProps<'/article
 
       <BlogSection
         articles={articles}
-        topic={parseTopicParam(query.topic)}
+        topics={topics}
+        topic={parseTopicParam(query.topic, topics)}
         showAll={query.show === SHOW_ALL_PARAM}
         path="/articles"
       />

@@ -27,7 +27,6 @@ export const ASSISTANT_QUESTIONS = [
   'fees',
   'build',
   'advisor',
-  'aiOrData',
   'duration',
   'mentorship',
   'internships',
@@ -73,7 +72,6 @@ type EscalateAnswer = { kind: 'escalate'; question?: string }
 export type AssistantAnswer =
   | { kind: 'greeting' }
   | { kind: 'whichProgramme'; items: { name: string; tagline: string }[] }
-  | { kind: 'aiOrData' }
   | { kind: 'beginnersAll' }
   | { kind: 'beginnersSome'; names: string[] }
   | { kind: 'beginnersNone' }
@@ -114,8 +112,6 @@ export function assistantAnswer(
       )
       return items.length ? { kind: 'whichProgramme', items } : shared
     }
-    case 'aiOrData':
-      return { kind: 'aiOrData' }
     case 'beginners': {
       if (!programmes.length) return shared
       const names = programmes.filter((p) => p.hasBeginner).map((p) => p.title)

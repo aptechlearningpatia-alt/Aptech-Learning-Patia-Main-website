@@ -1,4 +1,4 @@
-import { PEOPLE_PAGES_SHOWN } from '@/modules/content/visibility'
+import { peoplePagesShown } from '@/modules/content/visibility'
 import { notFoundMetadata } from '@/i18n/metadata'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -26,7 +26,7 @@ import type { Story } from '@/payload-types'
 import { contactLinks } from '@/components/site/contact-links'
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (!PEOPLE_PAGES_SHOWN) return notFoundMetadata()
+  if (!(await peoplePagesShown())) return notFoundMetadata()
   const t = await getTranslations('stories')
   return { title: t('title'), description: t('metaDescription') }
 }
@@ -269,7 +269,7 @@ async function MentorQuote({ mentor }: { mentor: MentorCard }) {
  * prices or promises.
  */
 export default async function StoriesPage() {
-  if (!PEOPLE_PAGES_SHOWN) notFound()
+  if (!(await peoplePagesShown())) notFound()
   const [stories, programmes, mentors, settings, t, tn] = await Promise.all([
     listStories(),
     listProgrammes(),

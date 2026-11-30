@@ -6,7 +6,7 @@ import { getSiteSettings } from '@/modules/catalog/queries'
 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const alt = 'LearnHub'
+export const alt = 'Career courses taught live'
 
 /** Default social card for the site. */
 export default async function Image() {

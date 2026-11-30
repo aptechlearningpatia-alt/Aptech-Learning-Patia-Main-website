@@ -4,7 +4,6 @@ import type { ISODate } from '@/lib/time'
 import {
   BATCH_TYPES,
   type BatchType,
-  FINDER_GOALS,
   FINDER_PATH,
   type FinderGoal,
   LEVELS,
@@ -36,13 +35,26 @@ export type FinderExperience = (typeof FINDER_EXPERIENCE)[number]
 export const FINDER_QUESTIONS = ['who', 'goal', 'experience', 'schedule'] as const
 export type FinderQuestion = (typeof FINDER_QUESTIONS)[number]
 
-/** The answers each question accepts, in the order they are shown. */
-export const FINDER_OPTIONS = {
-  who: FINDER_WHO,
-  goal: FINDER_GOALS,
-  experience: FINDER_EXPERIENCE,
-  schedule: BATCH_TYPES,
-} as const satisfies Record<FinderQuestion, readonly string[]>
+/**
+ * The answers each question accepts, in the order they are shown. "I want
+ * to…" offers the published programmes themselves (D142), so its answers
+ * come from the catalog.
+ */
+export function finderOptions(
+  question: FinderQuestion,
+  programmes: readonly Pick<FinderProgramme, 'goal'>[],
+): readonly string[] {
+  switch (question) {
+    case 'who':
+      return FINDER_WHO
+    case 'goal':
+      return programmes.map((p) => p.goal)
+    case 'experience':
+      return FINDER_EXPERIENCE
+    case 'schedule':
+      return BATCH_TYPES
+  }
+}
 
 /** All four answers. */
 export type FinderAnswers = {
@@ -57,17 +69,6 @@ export const IDEAL_LEVEL: Record<FinderExperience, Level> = {
   none: 'beginner',
   some: 'intermediate',
   in_field: 'advanced',
-}
-
-/**
- * How well a programme made for one goal suits someone with another (3 = the
- * same goal). Read a row as "someone who wants X": the closest programme scores 2.
- */
-export const GOAL_FIT: Record<FinderGoal, Record<FinderGoal, number>> = {
-  apps: { apps: 3, ai: 2, cloud: 1, data: 0 },
-  data: { data: 3, ai: 2, apps: 1, cloud: 0 },
-  ai: { ai: 3, data: 2, apps: 1, cloud: 0 },
-  cloud: { cloud: 3, apps: 2, ai: 1, data: 0 },
 }
 
 /** How well a batch type suits the preferred one (2 = the same; weekday and fast-track both meet on weekday evenings). */
@@ -129,6 +130,8 @@ export type FinderProgramme = {
   tone: SubjectTone
   art: ProgrammeArt
   goal: FinderGoal
+  goalTitle: string
+  goalLine: string | null
   /** Offered levels, in order. */
   levels: Level[]
   weeks: Record<Level, number>
@@ -188,6 +191,8 @@ export function buildFinderCatalog({
         tone: p.tone,
         art: p.art,
         goal: p.goal,
+        goalTitle: p.goalTitle,
+        goalLine: p.goalLine,
         levels: p.levels,
         weeks: p.weeks,
         phases: p.phases,
@@ -242,7 +247,7 @@ function candidates(programmes: readonly FinderProgramme[]): Candidate[] {
  * 1. its level is not above the one the experience starts at (none → Beginner,
  *    some → Intermediate, in the field → Advanced): never a harder level while
  *    an easier one is offered anywhere;
- * 2. how well the programme fits the goal (GOAL_FIT: 3 = the goal itself);
+ * 2. it is the programme picked under "I want to…" (D142);
  * 3. it has a batch that can be joined (open or upcoming);
  * 4. how close its level is to the experience's level;
  * 5. how well its batch type fits the preferred one (SCHEDULE_FIT);
@@ -254,7 +259,7 @@ function score(c: Candidate, answers: Partial<FinderAnswers>): number[] {
   const ideal = answers.experience ? IDEAL_LEVEL[answers.experience] : null
   return [
     ideal === null || rank(c.level) <= rank(ideal) ? 1 : 0,
-    answers.goal ? GOAL_FIT[answers.goal][c.programme.goal] : 0,
+    answers.goal && answers.goal === c.programme.goal ? 1 : 0,
     c.batch ? 1 : 0,
     ideal === null ? 0 : -Math.abs(rank(c.level) - rank(ideal)),
     answers.schedule ? SCHEDULE_FIT[answers.schedule][c.type] : 0,
@@ -287,11 +292,10 @@ function best(
 
 /** Why the suggestion fits, as data; the page turns each into a sentence from the message catalog. */
 export type FinderReason =
-  | { kind: 'goal'; goal: FinderGoal; programme: string; from: string; to: string | null }
+  | { kind: 'goal'; goal: string; programme: string; from: string; to: string | null }
   | {
       kind: 'goalClosest'
-      goal: FinderGoal
-      wanted: string | null
+      wanted: string
       programme: string
       from: string
       to: string | null
@@ -314,6 +318,8 @@ export type FinderPlan = {
   level: Level
   type: BatchType
   batch: FinderBatch | null
+  /** The words of the "I want to…" answer picked (its programme's goal title). */
+  goalTitle: string
   /** Three reasons: the programme, the level, the schedule. */
   reasons: FinderReason[]
   /** College students and graduates hear about internships (where available). */
@@ -337,6 +343,14 @@ export function finderBuilds(
     .map((p, i) => ({ n: i + 1, project: p.project, capstone: p.kind === 'capstone' }))
 }
 
+/** "Work with AI" as it reads after "You want to": the first letter in lower case unless the word is an acronym. */
+export function goalPhrase(title: string): string {
+  const first = title.split(' ')[0] ?? ''
+  return first.length > 1 && first === first.toUpperCase()
+    ? title
+    : title.charAt(0).toLowerCase() + title.slice(1)
+}
+
 /** The suggestion for four answers, or null when there is no programme to suggest. */
 export function recommend(
   answers: FinderAnswers,
@@ -350,11 +364,16 @@ export function recommend(
   const start = programme.phases.find((p) => p.levels.includes(level))?.title ?? programme.title
   const reasons: FinderReason[] = [
     programme.goal === answers.goal
-      ? { kind: 'goal', goal: answers.goal, programme: programme.title, from, to }
+      ? {
+          kind: 'goal',
+          goal: goalPhrase(programme.goalTitle),
+          programme: programme.title,
+          from,
+          to,
+        }
       : {
           kind: 'goalClosest',
-          goal: answers.goal,
-          wanted: programmes.find((p) => p.goal === answers.goal)?.title ?? null,
+          wanted: programmes.find((p) => p.goal === answers.goal)?.title ?? answers.goal,
           programme: programme.title,
           from,
           to,
@@ -379,6 +398,7 @@ export function recommend(
     level,
     type,
     batch,
+    goalTitle: programmes.find((p) => p.goal === answers.goal)?.goalTitle ?? programme.goalTitle,
     reasons,
     internship: answers.who === 'college' || answers.who === 'graduate',
   }
@@ -435,12 +455,12 @@ const firstValue = (value: string | string[] | undefined) =>
 /** The answers in a URL's search params; unknown values are ignored. */
 export function readFinderAnswers(
   params: Record<string, string | string[] | undefined>,
+  programmes: readonly Pick<FinderProgramme, 'goal'>[],
 ): Partial<FinderAnswers> {
   const answers: Partial<Record<FinderQuestion, string>> = {}
   for (const question of FINDER_QUESTIONS) {
     const value = firstValue(params[question])
-    if (value && (FINDER_OPTIONS[question] as readonly string[]).includes(value))
-      answers[question] = value
+    if (value && finderOptions(question, programmes).includes(value)) answers[question] = value
   }
   return answers as Partial<FinderAnswers>
 }

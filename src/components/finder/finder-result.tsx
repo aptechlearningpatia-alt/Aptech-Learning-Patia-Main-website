@@ -54,7 +54,7 @@ export function FinderResult({
   const { programme, level, type, batch } = plan
   const separator = t('separator')
   const basedOn = FINDER_QUESTIONS.map((q) =>
-    t(`questions.${q}.options.${answers[q]}.summary` as never),
+    q === 'goal' ? plan.goalTitle : t(`questions.${q}.options.${answers[q]}.summary` as never),
   ).join(separator)
   const mentor = programme.mentor
 
@@ -66,22 +66,16 @@ export function FinderResult({
     switch (reason.kind) {
       case 'goal':
         return t('result.reasons.goal', {
-          goal: t(`questions.goal.options.${reason.goal}.phrase`),
+          goal: reason.goal,
           programme: reason.programme,
           path: path(reason),
         })
       case 'goalClosest':
-        return reason.wanted
-          ? t('result.reasons.goalClosestWanted', {
-              wanted: reason.wanted,
-              programme: reason.programme,
-              path: path(reason),
-            })
-          : t('result.reasons.goalClosest', {
-              goal: t(`questions.goal.options.${reason.goal}.title`),
-              programme: reason.programme,
-              path: path(reason),
-            })
+        return t('result.reasons.goalClosestWanted', {
+          wanted: reason.wanted,
+          programme: reason.programme,
+          path: path(reason),
+        })
       case 'level':
         return t(`result.reasons.level.${reason.experience}`, {
           level: tl(`level.${reason.level}`),

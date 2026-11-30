@@ -1,6 +1,6 @@
 {
   "meta": {
-    "defaultDescription": "Career programmes in AI, data, full stack and cloud. Learn job-ready skills, build real projects and prepare for interviews with mentors.",
+    "defaultDescription": "Career courses taught live by working engineers. Learn job-ready skills, build real projects and prepare for interviews with mentors.",
     "bookDemo": "Book a demo",
     "bookDemoDescription": "Try a live class before you enroll.",
     "notFound": "Page not found",
@@ -37,7 +37,7 @@
     "lesson": "{lesson} · {programme}",
     "teachDoubts": "Doubts",
     "evaluation": "Skill check",
-    "evaluationDescription": "Take a free timed skill check for AI and ML, data, full stack or DevOps careers, and see where you stand.",
+    "evaluationDescription": "Take a free timed skill check for your career track and see where you stand.",
     "evaluationAttempt": "Your skill check",
     "teachEvaluations": "Career evaluations"
   },
@@ -97,8 +97,8 @@
   },
   "whatsapp": {
     "label": "Chat on WhatsApp",
-    "prefill": "Hi LearnHub team, I have a question.",
-    "prefillProgramme": "Hi LearnHub team, I’m looking at the {programme} programme.",
+    "prefill": "Hi, I have a question.",
+    "prefillProgramme": "Hi, I’m looking at the {programme} programme.",
     "prefillQuestion": "{where} My question: {question}"
   },
   "contact": {
@@ -172,52 +172,9 @@
   },
   "home": {
     "metaTitle": "{name} · Get job-ready",
-    "metaDescription": "Career programmes in AI, data, full stack and cloud. Learn the skills, build real projects, get ready for interviews and take your next career step.",
+    "metaDescription": "Career courses taught live by working engineers. Learn the skills, build real projects, get ready for interviews and take your next career step.",
     "bannersLabel": "Notices",
     "separator": " · ",
-    "what": {
-      "label": "What is {name}?",
-      "title": "We help you choose a tech career, learn the skills and get ready for the job.",
-      "lede": "{name} runs {count, plural, =0 {career programmes} =1 {one career programme} =2 {two career programmes} =3 {three career programmes} =4 {four career programmes} other {# career programmes}}. You learn in live classes, practise in labs, build projects that mentors review and prepare for interviews. You finish with skills <em>and</em> work you can show.",
-      "builtFor": "Built for",
-      "audience": {
-        "professionals": {
-          "who": "Career switchers",
-          "why": "Move into tech with a clear, step-by-step plan"
-        },
-        "it": {
-          "who": "Working professionals",
-          "why": "Upgrade to AI, data, cloud or DevOps skills"
-        },
-        "graduates": {
-          "who": "Recent graduates",
-          "why": "Get ready for your first tech job with real projects"
-        },
-        "students": {
-          "who": "College students",
-          "why": "Build skills and a portfolio while you study"
-        }
-      },
-      "problemsLabel": "Problems we help with",
-      "problems": {
-        "stuck": {
-          "pain": "“I feel stuck in my current role.”",
-          "fix": "A clear path into AI, data, software or cloud that starts at your level."
-        },
-        "next": {
-          "pain": "“I don’t know which skill to learn next.”",
-          "fix": "A free call with an advisor and a career map that shows where each path leads."
-        },
-        "proof": {
-          "pain": "“I know the theory but have nothing to show.”",
-          "fix": "A project at the end of every phase, reviewed by a mentor and added to your portfolio."
-        },
-        "interviews": {
-          "pain": "“Technical interviews make me nervous.”",
-          "fix": "Mock interviews plus resume and LinkedIn help in every programme."
-        }
-      }
-    },
     "programmes": {
       "label": "Pick a skill",
       "title": "{count, plural, =1 {One career. One clear path.} =2 {Two careers. One clear path each.} =3 {Three careers. One clear path each.} =4 {Four careers. One clear path each.} other {# careers. One clear path each.}}",
@@ -351,10 +308,12 @@
       "job": {
         "q": "Do you guarantee a job?",
         "a": "No. We help you build the skills, projects and interview practice you need to apply with confidence, and we support you while you do."
-      }
+      },
+      "levelToken": "{level} {weeks}",
+      "batchToken": "{type} batches meet {days}, {time}"
     },
     "assistant": {
-      "subtitle": "Instant answers about LearnHub · not a live chat",
+      "subtitle": "Instant answers · not a live chat",
       "quick": {
         "map": "Open career map",
         "programmes": "Explore programmes",
@@ -363,11 +322,10 @@
       },
       "placeholder": "Type your question…",
       "answers": {
-        "greeting": "Hi! Welcome to LearnHub. Looking for the right programme, or want to know how we can help with your career?",
+        "greeting": "Hi, welcome! Looking for the right programme, or want to know how we can help with your career?",
         "greetingDemo": "I answer from our programme information. For anything I can’t answer, I’ll connect you with our team.",
         "whichProgramme": "It depends on the work you enjoy:",
         "whichProgrammeItem": "{name}: {tagline}",
-        "aiOrData": "Newer to coding or like business questions? Data Science starts gently with Excel, statistics and SQL. Already code and want to build models? AI & ML fits better.",
         "beginnersAll": "Yes. Every programme has a Beginner level that starts from the basics, so you don’t need any experience.",
         "beginnersSome": "Yes. {names} {count, plural, one {has} other {have}} a Beginner level that starts from the basics.",
         "beginnersNone": "Our programmes start at Intermediate for now. An advisor can suggest where to begin.",
@@ -379,7 +337,7 @@
       }
     },
     "stats": {
-      "label": "LearnHub at a glance",
+      "label": "At a glance",
       "programmes": "{count, plural, one {career programme} other {career programmes}}",
       "careerPaths": "{count, plural, one {career path you can aim for} other {career paths you can aim for}}",
       "projects": "{count, plural, one {project reviewed by a mentor} other {projects reviewed by mentors}}",
@@ -485,7 +443,6 @@
     "questions": {
       "greeting": "Hi!",
       "whichProgramme": "Which programme should I choose?",
-      "aiOrData": "Should I start with AI or data science?",
       "beginners": "I’m a beginner. Where should I start?",
       "levels": "What are the learning levels?",
       "learn": "What will I learn?",
@@ -496,7 +453,7 @@
       "fees": "What are the fees?",
       "payment": "What are the payment options?",
       "mentorship": "Will I get a mentor?",
-      "career": "How can LearnHub help me get a job?",
+      "career": "How can you help me get a job?",
       "jobGuarantee": "Do you guarantee a job?",
       "internships": "Do you share internships or job openings?",
       "enrol": "How do I enrol?",
@@ -508,7 +465,6 @@
     "topics": {
       "greeting": "Hi! Ask me about our programmes, fees, career help or how to enrol.",
       "whichProgramme": "It depends on the work you enjoy. The programme finder asks four quick questions and suggests a programme, level and batch. You can also compare all programmes.",
-      "aiOrData": "Newer to coding, or enjoy business questions? Data science starts gently with Excel, statistics and SQL. Already code and want to build models? AI & Machine Learning fits better.",
       "beginners": "Yes. Programmes with a Beginner level start from the basics, so you don’t need any experience. Each programme page shows its levels.",
       "levels": "Beginner starts from the basics. Intermediate skips them. Advanced goes deep on one specialisation and a final project.",
       "learn": "Each programme is split into phases. Every phase teaches a set of skills and ends with a project. Open a programme to see its full curriculum.",
@@ -555,37 +511,6 @@
       "durationOne": "{weeks, plural, one {# week} other {# weeks}}",
       "batches": "Batches",
       "careerPaths": "Career paths"
-    },
-    "art": {
-      "network": {
-        "label": "Illustration of a neural network",
-        "input": "input",
-        "hidden": "hidden layers",
-        "output": "output",
-        "caption": "Summarising your document"
-      },
-      "chart": {
-        "label": "Illustration of an analytics dashboard",
-        "revenue": "revenue",
-        "orders": "orders",
-        "churn": "churn",
-        "byRegion": "revenue by region",
-        "forecast": "forecast"
-      },
-      "code": {
-        "label": "Illustration of a code editor and the app it builds",
-        "role": "Frontend Developer",
-        "summary": "AI summary · sample",
-        "save": "Save job"
-      },
-      "cloud": {
-        "label": "Illustration of a deployment pipeline feeding three clouds",
-        "commit": "Commit",
-        "build": "Build",
-        "test": "Test",
-        "deploy": "Deploy",
-        "healthy": "healthy"
-      }
     },
     "levels": {
       "label": "01 / choose your starting point",
@@ -3656,7 +3581,7 @@
     "lockedNote": "Your submission is final and waiting for review.",
     "linkLabel": "Project or repository link",
     "linkHint": "A full https:// link, for example to GitHub.",
-    "showNameLabel": "If I win, LearnHub may publish my name (otherwise only my initials).",
+    "showNameLabel": "If I win, the institute may publish my name (otherwise only my initials).",
     "replace": "Replace my submission",
     "submitAnswer": "Submit answer",
     "submitProject": "Submit project",
@@ -3831,33 +3756,7 @@
         "label": "Your goal",
         "short": "I want to",
         "title": "I want to…",
-        "help": "Choose the kind of work you’d enjoy doing every day.",
-        "options": {
-          "apps": {
-            "title": "Build apps",
-            "description": "Websites and apps people use",
-            "phrase": "build apps",
-            "summary": "Build apps"
-          },
-          "data": {
-            "title": "Work with data",
-            "description": "Find answers in numbers and dashboards",
-            "phrase": "work with data",
-            "summary": "Work with data"
-          },
-          "ai": {
-            "title": "Work with AI",
-            "description": "Build models and LLM-powered tools",
-            "phrase": "work with AI",
-            "summary": "Work with AI"
-          },
-          "cloud": {
-            "title": "Run cloud systems",
-            "description": "Automate and keep systems running",
-            "phrase": "run cloud systems",
-            "summary": "Run cloud systems"
-          }
-        }
+        "help": "Choose the kind of work you’d enjoy doing every day."
       },
       "experience": {
         "label": "Your experience",
@@ -3963,7 +3862,6 @@
         "path": "takes you from {from} to {to}",
         "pathOne": "focuses on {from}",
         "goal": "You want to {goal}. {programme} {path}.",
-        "goalClosest": "We don’t run a programme for “{goal}” right now. The closest is {programme}, which {path}.",
         "goalClosestWanted": "{wanted} has no level or batch that fits your answers right now, so we suggest the closest: {programme}, which {path}.",
         "level": {
           "none": "You’re new to this, so {level} starts from the foundations, with {start}.",
@@ -4136,7 +4034,7 @@
     "lede": "Take a timed skill check for the career you're aiming at. See your score, your rank among everyone who took it, and the programme level that fits you. It's free.",
     "stepsLabel": "How it works",
     "steps": {
-      "pick": "Sign in, then pick the test for your track: AI and ML, DevOps or another.",
+      "pick": "Sign in, then pick the test for your track.",
       "take": "Answer before the timer ends. Your answers save as you go.",
       "result": "See your score, your rank and the level we recommend."
     },
@@ -4254,211 +4152,6 @@
     "talkItThrough": "Talk it through with an advisor",
     "saving": "Saving…",
     "startSignIn": "Log in or create a free account to start. Your result is saved to your account."
-  },
-  "servicePages": {
-    "breadcrumb": "You are here",
-    "services": "Career services",
-    "book": "Book a slot",
-    "advisor": "Talk to Advisor",
-    "included": "What you get",
-    "how": "How it works",
-    "why": "Why it helps",
-    "faq": "Questions",
-    "bookLede": "Pick a day and time that suits you (India time). It takes under a minute, and we confirm by email.",
-    "mock": {
-      "metaTitle": "Mock interviews",
-      "name": "Mock interviews",
-      "label": "Mock interviews · 45 minutes · live with a mentor",
-      "title": "Walk into your interview <mark>already practised.</mark>",
-      "lede": "A live mock interview for the role you want, with a mentor who asks the follow-ups real interviewers ask, and a written scorecard after.",
-      "facts": {
-        "a": "Technical, HR or both",
-        "b": "Your projects, probed",
-        "c": "Written scorecard"
-      },
-      "included": {
-        "one": {
-          "title": "45-minute live interview",
-          "body": "One-to-one on video, set up like a real round."
-        },
-        "two": {
-          "title": "Questions for your role",
-          "body": "Technical, HR or both, matched to the job you want."
-        },
-        "three": {
-          "title": "Your projects, probed",
-          "body": "The follow-ups real interviewers ask about your work."
-        },
-        "four": {
-          "title": "Written scorecard",
-          "body": "Structure, depth, clarity and confidence, scored and explained."
-        },
-        "five": {
-          "title": "A practice plan",
-          "body": "Three to five things to work on before the real one."
-        },
-        "six": {
-          "title": "Kept in your dashboard",
-          "body": "Your scorecards stay with your career preparation."
-        }
-      },
-      "steps": {
-        "one": {
-          "title": "Book a slot",
-          "body": "Pick a day, a time, the round and your target role."
-        },
-        "two": {
-          "title": "We match a mentor",
-          "body": "A mentor from your field takes the slot and emails you the details."
-        },
-        "three": {
-          "title": "The interview",
-          "body": "45 minutes on video: questions for your role, follow-ups and your projects."
-        },
-        "four": {
-          "title": "Your scorecard",
-          "body": "A written scorecard: what went well, what to fix, what to practise."
-        }
-      },
-      "why": {
-        "a": "You hear the questions out loud before the real interview does it to you.",
-        "b": "Specific feedback on structure, depth and how you explain your projects.",
-        "c": "A short list of what to practise next, not a vague “be more confident”."
-      },
-      "faq": {
-        "a": {
-          "q": "Do I need to be enrolled in a course?",
-          "a": "No. Anyone can book a mock interview on its own."
-        },
-        "b": {
-          "q": "Is there a fee?",
-          "a": "An advisor confirms any fee when they call to confirm your slot."
-        },
-        "c": {
-          "q": "Can I change my slot?",
-          "a": "Yes. Reply to the confirmation email and we’ll move it."
-        }
-      },
-      "bookTitle": "Book your mock interview",
-      "show": {
-        "who": "Mentor · Technical round",
-        "role": "Role: Machine Learning Engineer",
-        "live": "LIVE",
-        "question": "“How would you check a model isn’t overfitting?”",
-        "answer": "“Hold out a validation set and compare the scores…”",
-        "scorecard": "Your scorecard",
-        "scores": {
-          "structure": "Structure",
-          "depth": "Depth",
-          "clarity": "Clarity",
-          "confidence": "Confidence"
-        },
-        "ready": "Scorecard ready ✓"
-      }
-    },
-    "resume": {
-      "metaTitle": "Resume building",
-      "name": "Resume building",
-      "label": "Resume building · with a mentor",
-      "title": "Get your resume <mark>job-ready.</mark>",
-      "lede": "A one-page, ATS-friendly resume for the role you want, rewritten with a mentor line by line, plus your LinkedIn headline.",
-      "facts": {
-        "a": "ATS-friendly layout",
-        "b": "Keywords for your role",
-        "c": "Mentor review"
-      },
-      "included": {
-        "one": {
-          "title": "ATS-friendly layout",
-          "body": "One clean column that screening software reads correctly."
-        },
-        "two": {
-          "title": "Keywords for your role",
-          "body": "Matched to the job posts you’re applying to."
-        },
-        "three": {
-          "title": "Projects written up",
-          "body": "What you built, how, and what it achieved."
-        },
-        "four": {
-          "title": "Line-by-line review",
-          "body": "Notes on every change, so you learn to do it yourself."
-        },
-        "five": {
-          "title": "LinkedIn headline",
-          "body": "So your profile tells the same story."
-        },
-        "six": {
-          "title": "A second round",
-          "body": "One more check after you make your edits."
-        }
-      },
-      "steps": {
-        "one": {
-          "title": "Book a slot",
-          "body": "Pick a day and time, your target role and, if you have one, a link to your resume."
-        },
-        "two": {
-          "title": "A 30-minute call",
-          "body": "Your goals, your projects and what the role’s job posts ask for."
-        },
-        "three": {
-          "title": "Your rewritten resume",
-          "body": "An edited one-page resume with notes on every change."
-        },
-        "four": {
-          "title": "One more round",
-          "body": "Make your changes; the mentor checks the final version once more."
-        }
-      },
-      "why": {
-        "a": "Many companies screen resumes with software first; a clean layout and the right keywords get read.",
-        "b": "Your projects described by what you built and what it did, not just the tools used.",
-        "c": "One strong resume you can tailor quickly for each application."
-      },
-      "faq": {
-        "a": {
-          "q": "Do I need to be enrolled in a course?",
-          "a": "No. Anyone can book resume building on its own."
-        },
-        "b": {
-          "q": "Is there a fee?",
-          "a": "An advisor confirms any fee when they call to confirm your slot."
-        },
-        "c": {
-          "q": "I don’t have a resume yet.",
-          "a": "That’s fine: leave the link empty and we start from scratch on the call."
-        }
-      },
-      "bookTitle": "Book your resume session",
-      "show": {
-        "ats": "ATS check",
-        "callouts": {
-          "headline": {
-            "title": "A clear headline",
-            "body": "Target role in the first line"
-          },
-          "numbers": {
-            "title": "Results with numbers",
-            "body": "“Cut report time by 40%”"
-          },
-          "keywords": {
-            "title": "Keywords from the job post",
-            "body": "Matched to the role you want"
-          },
-          "projects": {
-            "title": "Projects that show skill",
-            "body": "What you built, how, and why"
-          },
-          "onePage": {
-            "title": "One page, one column",
-            "body": "Read correctly by screening software"
-          }
-        }
-      }
-    },
-    "freeNow": "Free right now",
-    "bookFree": "Book a free slot"
   },
   "serviceBooking": {
     "day": "Day",

@@ -3,7 +3,7 @@ import type { ProgrammeArt as Art } from '@/modules/catalog/programmes'
 /**
  * A programme's illustration as SVG content for a `0 0 120 70` box: a
  * network (AI), bars and a trend line (data), code and a window (full stack)
- * or a cloud over servers (cloud). Everything is drawn in `currentColor`, so
+ * a cloud over servers (cloud) or stacked layers (any subject, D144). Everything is drawn in `currentColor`, so
  * the colour comes from the surrounding text colour (usually `text-tone`).
  */
 export function ProgrammeGlyph({ art }: { art: Art }) {
@@ -88,6 +88,21 @@ export function ProgrammeGlyph({ art }: { art: Art }) {
             <rect x={39} y={58} width={16} height={12} rx={3} />
             <rect x={66} y={50} width={16} height={12} rx={3} />
           </g>
+        </>
+      )
+    case 'general':
+      return (
+        <>
+          <path d="M60 4L112 22L60 40L8 22Z" fill="currentColor" />
+          <path
+            d="M8 36L60 54L112 36M8 50L60 68L112 50"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity={0.7}
+          />
         </>
       )
   }

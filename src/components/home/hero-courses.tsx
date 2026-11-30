@@ -3,7 +3,10 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { Button } from '@/components/ui/button'
+import { MarkedText } from '@/components/site/marked-text'
 import { type ProgrammeSummary } from '@/modules/catalog/programmes'
+import { fillTokens, written } from '@/modules/content/page-content'
+import type { PageContent } from '@/payload-types'
 
 import { ART_ICONS } from './icons'
 
@@ -32,19 +35,27 @@ function Icon({ d, className = 'size-5' }: { d: string; className?: string }) {
  * drift behind; all motion stops with reduced motion. The h1 itself is never
  * animated.
  */
+type HeroContent = NonNullable<PageContent['home']>['hero']
+
 /** Course cards per row from md up: as many as there are, up to three. */
 const COLUMNS = ['', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3'] as const
 
 export async function HomeHeroCourses({
   programmes,
   total,
+  content,
 }: {
   programmes: ProgrammeSummary[]
   /** How many programmes are published in all (the cards show the ones chosen for home). */
   total: number
+  /** Staff-written words from Page content (D141); empty fields use the built-in text. */
+  content: HeroContent
 }) {
   const t = await getTranslations('home.hero2')
   const courses = programmes
+  const badge = written(content?.badge)
+  const title = written(content?.title)
+  const lede = written(content?.lede)
 
   return (
     <section aria-labelledby="hero-title" className="on-black relative overflow-hidden">
@@ -58,7 +69,7 @@ export async function HomeHeroCourses({
       <div className="relative container-page flex flex-col items-center gap-7 pt-14 pb-12 text-center">
         <p className="flex items-center gap-2.5 rounded-full border border-rule bg-paper-raised px-4 py-2 text-[0.9375rem] font-medium">
           <span aria-hidden className="hero-ping size-2.5 rounded-full bg-yellow" />
-          {t('badge')}
+          {badge ?? t('badge')}
         </p>
 
         <h1
@@ -66,7 +77,11 @@ export async function HomeHeroCourses({
           className="text-[clamp(2.75rem,6.4vw,5.75rem)] leading-[1.02] font-extrabold tracking-[-0.04em]"
         >
           <span className="block">
-            {t.rich('title', { mark: (chunks) => <span className="text-yellow">{chunks}</span> })}
+            {title ? (
+              <MarkedText text={title} />
+            ) : (
+              t.rich('title', { mark: (chunks) => <span className="text-yellow">{chunks}</span> })
+            )}
           </span>
           <span className="sr-only">
             {t('subjectsSr', { list: courses.map((p) => p.title).join(', ') })}
@@ -80,7 +95,7 @@ export async function HomeHeroCourses({
           </span>
         </h1>
         <p className="max-w-[40rem] text-xl font-medium text-ink/80">
-          {t('lede', { count: total })}
+          {lede ? fillTokens(lede, { count: total }) : t('lede', { count: total })}
         </p>
 
         <ul

@@ -58,7 +58,6 @@ export function HomeAnswerText({
       return <TopicAnswer topic={answer.topic} place={place} />
     case 'escalate':
       return <EscalateAnswer question={answer.question} />
-    case 'aiOrData':
     case 'payment':
     case 'beginnersAll':
     case 'beginnersNone':

@@ -361,7 +361,10 @@ export async function submitFinderPlan(
     experience: data.experience,
     schedule: data.schedule,
   }
-  const plan = recommend(answers, (await getFinderCatalog()).programmes)
+  const { programmes } = await getFinderCatalog()
+  const plan = programmes.some((p) => p.goal === answers.goal)
+    ? recommend(answers, programmes)
+    : null
   if (!plan) return { status: 'error', formError: t('errors.generic'), fieldErrors: {}, values }
 
   try {

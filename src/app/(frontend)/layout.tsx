@@ -94,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <PageTransition />
             <SiteChrome routes={ownChrome}>
               <SiteChromeGate part="header">
-                <SiteHeader instituteName={settings.instituteName} user={user} />
+                <SiteHeader settings={settings} user={user} />
               </SiteChromeGate>
               <SiteMain>{children}</SiteMain>
               <SiteChromeGate part="footer">

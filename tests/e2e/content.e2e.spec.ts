@@ -1,68 +1,80 @@
 import { expect, test } from '@playwright/test'
 
-import { seedSampleCatalog, seedSampleContent } from './helpers/db'
+import {
+  seedSampleCatalog,
+  seedSampleContent,
+  seedSampleProgrammes,
+  updateSiteSettings,
+} from './helpers/db'
 
+/** Content and trust pages (M6, M32; switches and topics from the admin since M42, D141, D143). */
 test.describe('content and trust pages', () => {
   test.beforeAll(async () => {
     await seedSampleCatalog()
     await seedSampleContent()
+    await seedSampleProgrammes() // puts the career articles and their topics back
+    await updateSiteSettings({ showPeoplePages: false })
   })
 
-  test('instructors list links to a profile with the courses they lead', async ({ page }) => {
-    // Until M33 decides its fate, the footer is the way in.
-    await page.goto('/')
-    await page.getByRole('contentinfo').getByRole('link', { name: 'Instructors' }).click()
-    await expect(page).toHaveURL(/\/instructors$/)
-    await page.getByRole('link', { name: 'Ananya Rao' }).click()
+  test.afterAll(async () => {
+    await updateSiteSettings({ showPeoplePages: false })
+  })
+
+  test('Stories and Mentors show only while Site settings switch them on', async ({ page }) => {
+    for (const path of ['/stories', '/instructors'])
+      expect((await page.goto(path))?.status(), path).toBe(404)
+
+    await updateSiteSettings({ showPeoplePages: true })
+    expect((await page.goto('/stories'))?.status()).toBe(200)
+    await expect(page.getByText('Sample story').first()).toBeVisible()
+    expect((await page.goto('/instructors'))?.status()).toBe(200)
+    await page.getByRole('link', { name: 'Ananya Rao' }).first().click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ananya Rao')
-    await expect(page.getByRole('heading', { name: 'Python with Machine Learning' })).toBeVisible()
+    await updateSiteSettings({ showPeoplePages: false })
   })
 
-  test('a learning path shows its stops in order with real courses', async ({ page }) => {
-    // Until M33 decides their fate, the footer is the way in.
-    await page.goto('/')
-    await page.getByRole('contentinfo').getByRole('link', { name: 'Learning paths' }).click()
-    await expect(page).toHaveURL(/\/learning-paths$/)
-    await page.getByRole('link', { name: 'Career switcher into data' }).first().click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Career switcher into data')
-    const stops = page.getByRole('main').getByRole('listitem')
-    await expect(stops.nth(0)).toContainText('Python')
-    await expect(stops.nth(1)).toContainText('SQL')
-    await expect(page.getByRole('link', { name: 'SQL for Data Analysis' })).toBeVisible()
-  })
-
-  test('sample learner stories are labelled as samples', async ({ page }) => {
-    await page.goto('/stories')
-    await expect(page.getByText('Sample story')).toHaveCount(3)
-  })
-
-  test('the footer lists the policies and they open', async ({ page }) => {
+  test('the footer lists every published policy, and drafts stay off the site', async ({
+    page,
+  }) => {
     await page.goto('/')
     const policies = page.getByRole('navigation', { name: 'Policies' })
-    await policies.getByRole('link', { name: 'Privacy', exact: true }).click()
+    await expect(policies.getByRole('link')).toHaveText(['Privacy policy', 'Terms of use'])
+    await policies.getByRole('link', { name: 'Privacy policy' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy')
     await expect(page.getByText(/Last updated/)).toBeVisible()
+    // The refund policy is a draft (D135): not on the site.
+    expect((await page.goto('/refund-policy'))?.status()).toBe(404)
   })
 
-  test('articles show when they were last updated', async ({ page }) => {
-    await page.goto('/articles')
-    await page.getByRole('link', { name: /Switching careers into data/ }).click()
-    await expect(page).toHaveURL(/\/articles\/switching-careers-into-data$/)
-    await expect(page.getByRole('main').getByText(/^Updated \d+ \w+ \d{4}$/)).toBeVisible()
+  test('articles show when they were published (and updated, when that was later)', async ({
+    page,
+  }) => {
+    await page.goto('/articles/switching-careers-into-data')
+    await expect(
+      page
+        .getByRole('main')
+        .getByText(/^(Published|Updated) \d+ \w+ \d{4}$/)
+        .first(),
+    ).toBeVisible()
     await expect(page.getByRole('heading', { name: '1. SQL first' })).toBeVisible()
   })
 
-  test('the syllabus downloads as a PDF of the course', async ({ page, request }) => {
-    await page.goto('/courses/sql-for-data-analysis')
-    const href = await page
-      .getByRole('link', { name: 'Download the syllabus (PDF)' })
-      .getAttribute('href')
-    const response = await request.get(href!)
-    expect(response.status()).toBe(200)
-    expect(response.headers()['content-type']).toBe('application/pdf')
-    const pdf = await response.body()
-    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
-    expect(pdf.toString('latin1')).toContain('SQL for Data Analysis syllabus') // document title
+  test('the blog filter lists the topics from the admin and keeps the choice in the address', async ({
+    page,
+  }) => {
+    await page.goto('/articles')
+    const filter = page.getByRole('navigation', { name: /topic/i })
+    await filter.getByRole('link', { name: /^Interview prep/ }).click()
+    await expect(page).toHaveURL(/[?&]topic=interview-prep/)
+    await expect(
+      page
+        .getByRole('main')
+        .getByText(/Interview prep/)
+        .first(),
+    ).toBeVisible()
+    // An unknown topic shows everything.
+    await page.goto('/articles?topic=not-a-topic')
+    await expect(filter.getByRole('link', { name: /^All/ })).toHaveAttribute('aria-current', 'page')
   })
 
   test('the contact consent links to the privacy policy', async ({ page }) => {

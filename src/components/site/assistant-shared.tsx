@@ -120,7 +120,6 @@ export function TopicAnswer({ topic, place }: { topic: Topic; place: AssistantPl
       { kind: 'link', href: '/programme-finder', label: t('actions.finder') },
       programmes,
     ],
-    aiOrData: [{ kind: 'link', href: '/programme-finder', label: t('actions.finder') }],
     beginners: [programmes],
     levels: onProgramme
       ? [{ kind: 'link', href: '#levels', label: t('actions.levels') }]
@@ -141,14 +140,14 @@ export function TopicAnswer({ topic, place }: { topic: Topic; place: AssistantPl
     mentorship: onProgramme
       ? [{ kind: 'link', href: '#mentors', label: t('actions.mentors') }]
       : [programmes],
-    career: [{ kind: 'link', href: '/career-services', label: t('actions.careerServices') }],
-    jobGuarantee: [{ kind: 'link', href: '/career-services', label: t('actions.careerServices') }],
+    career: [{ kind: 'link', href: '/#services', label: t('actions.careerServices') }],
+    jobGuarantee: [{ kind: 'link', href: '/#services', label: t('actions.careerServices') }],
     internships: [
       ...community,
-      { kind: 'link', href: '/career-services', label: t('actions.careerServices') },
+      { kind: 'link', href: '/#services', label: t('actions.careerServices') },
     ],
     enrol: [plan],
-    demo: [{ kind: 'link', href: '/book-a-demo', label: t('actions.demo') }],
+    demo: [advisor],
     community: community.length ? community : [advisor],
     contact: [
       advisor,

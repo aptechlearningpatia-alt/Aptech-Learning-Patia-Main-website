@@ -8,24 +8,15 @@ import { SectionHead } from '@/components/blueprint/section-head'
 import { createFormat } from '@/i18n/format'
 import { todayIn } from '@/lib/time'
 import { cn, initials } from '@/lib/utils'
+import { getSiteSettings } from '@/modules/catalog/queries'
 import { blogHref, blogView, type BlogView } from '@/modules/content/blog'
 import type { BlogArticle } from '@/modules/content/queries'
 import type { ArticleTopic } from '@/modules/content/topics'
 
 import { BlogMore, BlogMoreProvider, BlogShowing } from './blog-more'
 
-/** Each topic's dot colour (decoration next to the topic's name). */
-export const TOPIC_DOT: Record<ArticleTopic, string> = {
-  ai: 'bg-yellow',
-  data: 'bg-yellow',
-  full_stack: 'bg-yellow',
-  cloud_devops: 'bg-yellow',
-  career_guide: 'bg-yellow',
-  interview_prep: 'bg-yellow',
-}
-
-/** Article dates are calendar days in India time (the institute's zone). */
-const DATE_ZONE = 'Asia/Kolkata'
+/** A topic's dot (decoration next to the topic's name): the brand accent for every topic (D131). */
+export const TOPIC_DOT = 'bg-yellow'
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>
 
@@ -42,15 +33,21 @@ const PILL =
 
 /** A blog card's text helpers: topic name, "2 Nov 2026 · 5 min read". */
 async function cardText() {
-  const [t, locale] = await Promise.all([getTranslations('resources.blog'), getLocale()])
+  const [t, locale, settings] = await Promise.all([
+    getTranslations('resources.blog'),
+    getLocale(),
+    getSiteSettings(),
+  ])
   const format = createFormat(locale)
+  // Article dates are calendar days in the institute's own zone.
+  const zone = settings.defaultTimezone
   return {
     t,
-    topicName: (topic: ArticleTopic | null) => (topic ? t(`topic.${topic}`) : t('noTopic')),
+    topicName: (topic: ArticleTopic | null) => topic?.name ?? t('noTopic'),
     meta: (article: BlogArticle) =>
       article.publishedAt
         ? t('meta', {
-            date: format.date(todayIn(DATE_ZONE, new Date(article.publishedAt))),
+            date: format.date(todayIn(zone, new Date(article.publishedAt))),
             minutes: article.minutes,
           })
         : t('readTime', { minutes: article.minutes }),
@@ -104,9 +101,7 @@ function Cover({
 function TopicLine({ topic, name }: { topic: ArticleTopic | null; name: string }) {
   return (
     <span className="annot flex items-center gap-2 text-ink-soft">
-      {topic && (
-        <span aria-hidden className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT[topic])} />
-      )}
+      {topic && <span aria-hidden className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT)} />}
       {name}
     </span>
   )
@@ -231,6 +226,7 @@ async function ArticleGrid({
  */
 export async function BlogSection({
   articles,
+  topics,
   topic,
   showAll,
   path,
@@ -238,6 +234,8 @@ export async function BlogSection({
 }: {
   /** Every published article, newest first. */
   articles: BlogArticle[]
+  /** Every blog topic, in filter order. */
+  topics: ArticleTopic[]
   topic: ArticleTopic | null
   showAll: boolean
   /** The page the filter stays on: `/resources` or `/articles`. */
@@ -246,13 +244,13 @@ export async function BlogSection({
   step?: number
 }) {
   const t = await getTranslations('resources.blog')
-  const view: BlogView<BlogArticle> = blogView(articles, topic)
+  const view: BlogView<BlogArticle> = blogView(articles, topic, topics)
   const cardHeading = step === undefined ? 'h2' : 'h3'
   const anchor = 'blog'
   const shownCount = view.shown.length + (view.featured ? 1 : 0)
   const showing = (shown: number) =>
     view.topic
-      ? t('showingTopic', { shown, total: view.total, topic: t(`topic.${view.topic}`) })
+      ? t('showingTopic', { shown, total: view.total, topic: view.topic.name })
       : t('showing', { shown, total: view.total })
   const chip = (current: boolean) =>
     cn(
@@ -297,18 +295,18 @@ export async function BlogSection({
                   </Link>
                 </li>
                 {view.topics.map(({ topic: option, count }) => (
-                  <li key={option}>
+                  <li key={option.slug}>
                     <Link
                       href={blogHref(path, option, { anchor })}
                       scroll={false}
-                      aria-current={view.topic === option ? 'page' : undefined}
-                      className={chip(view.topic === option)}
+                      aria-current={view.topic?.slug === option.slug ? 'page' : undefined}
+                      className={chip(view.topic?.slug === option.slug)}
                     >
                       <span
                         aria-hidden
-                        className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT[option])}
+                        className={cn('size-[0.5625rem] rounded-full', TOPIC_DOT)}
                       />
-                      {t(`topic.${option}`)}{' '}
+                      {option.name}{' '}
                       <span className="text-[0.8125rem] font-medium opacity-75">
                         {t.rich('count', { count, hidden })}
                       </span>
@@ -318,7 +316,7 @@ export async function BlogSection({
               </ul>
             </nav>
 
-            <BlogMoreProvider resetKey={view.topic ?? 'all'} initiallyExpanded={showAll}>
+            <BlogMoreProvider resetKey={view.topic?.slug ?? 'all'} initiallyExpanded={showAll}>
               <BlogShowing
                 collapsed={showing(shownCount)}
                 expanded={showing(shownCount + view.more.length)}

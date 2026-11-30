@@ -7,11 +7,19 @@ import { cache } from 'react'
 import { cachedQuery } from '@/lib/cache'
 import { type ImageRef, imageRef } from '@/lib/media'
 
-import type { Article, Banner, Course, Instructor, Opportunity, Page, Story } from '@/payload-types'
+import type {
+  Article,
+  Banner,
+  Course,
+  Instructor,
+  Opportunity,
+  Page,
+  PageContent,
+  Story,
+} from '@/payload-types'
 
-import { TOPIC_ART } from './blog'
 import { readingMinutes } from './reading'
-import { type ArticleArt, ARTICLE_ARTS, type ArticleTopic } from './topics'
+import { type ArticleArt, ARTICLE_ARTS, type ArticleTopic, toArticleTopic } from './topics'
 
 /**
  * Public content queries (stories, articles, pages, banners, instructors,
@@ -95,30 +103,51 @@ export const listLatestArticles = cache(
       ).find({
         collection: 'articles',
         where: { topic: { exists: true } },
+        populate: { 'article-topics': { name: true, slug: true, art: true } },
         sort: '-publishedAt',
         depth: 1,
         limit,
         ...PUBLIC,
       })
-      return docs.flatMap((article) =>
-        article.slug && article.topic
+      return docs.flatMap((article) => {
+        const topic = toArticleTopic(article.topic)
+        return article.slug && topic
           ? [
               {
                 id: article.id,
                 slug: article.slug,
                 title: article.title,
-                topic: article.topic,
-                art: article.art ?? 'path',
+                topic,
+                art: article.art ?? topic.art ?? 'path',
                 cover: imageRef(article.cover),
                 author:
                   typeof article.author === 'object' && article.author ? article.author.name : null,
                 minutes: readingMinutes(article.body),
               },
             ]
-          : [],
-      )
+          : []
+      })
     },
   ),
+)
+
+/** Every blog topic, in filter order (D143). */
+export const listArticleTopics = cache(
+  cachedQuery('article-topics', ['content'], async (): Promise<ArticleTopic[]> => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'article-topics',
+      sort: ['order', 'name'],
+      pagination: false,
+      select: { name: true, slug: true, art: true },
+      ...PUBLIC,
+    })
+    return docs.flatMap((doc) => {
+      const topic = toArticleTopic(doc)
+      return topic ? [topic] : []
+    })
+  }),
 )
 
 /** An article on the blog: a card's worth of data (the body reduced to a read time). */
@@ -160,7 +189,10 @@ export const listBlogArticles = cache(
         publishedAt: true,
         featured: true,
       },
-      populate: { instructors: { name: true, photo: true } },
+      populate: {
+        instructors: { name: true, photo: true },
+        'article-topics': { name: true, slug: true, art: true },
+      },
       ...PUBLIC,
     })
     return docs.flatMap((article) => (article.slug ? [toBlogArticle(article)] : []))
@@ -184,7 +216,7 @@ export function toBlogArticle(
     | 'featured'
   >,
 ): BlogArticle {
-  const topic = article.topic ?? null
+  const topic = toArticleTopic(article.topic)
   const author = typeof article.author === 'object' && article.author ? article.author : null
   return {
     id: article.id,
@@ -192,7 +224,7 @@ export function toBlogArticle(
     title: article.title,
     excerpt: article.excerpt,
     topic,
-    art: article.art ?? (topic ? TOPIC_ART[topic] : ARTICLE_ARTS[article.id % ARTICLE_ARTS.length]),
+    art: article.art ?? topic?.art ?? ARTICLE_ARTS[article.id % ARTICLE_ARTS.length]!,
     cover: imageRef(article.cover),
     author: author ? { name: author.name, photo: imageRef(author.photo) } : null,
     publishedAt: article.publishedAt ?? null,
@@ -217,6 +249,16 @@ export const getArticleBySlug = cache(
       })
       return docs[0] ?? null
     },
+  ),
+)
+
+/** The home and About words staff edit (D141). Empty fields mean "use the built-in text". */
+export const getPageContent = cache(
+  cachedQuery(
+    'page-content',
+    ['content'],
+    async (): Promise<PageContent> =>
+      (await payload()).findGlobal({ slug: 'page-content', depth: 0, ...PUBLIC }),
   ),
 )
 

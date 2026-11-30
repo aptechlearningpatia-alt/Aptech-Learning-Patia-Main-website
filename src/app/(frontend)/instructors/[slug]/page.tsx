@@ -1,4 +1,4 @@
-import { PEOPLE_PAGES_SHOWN } from '@/modules/content/visibility'
+import { peoplePagesShown } from '@/modules/content/visibility'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -18,7 +18,7 @@ export async function generateMetadata({
   params,
 }: PageProps<'/instructors/[slug]'>): Promise<Metadata> {
   const person = await getInstructorBySlug((await params).slug)
-  if (!person || !PEOPLE_PAGES_SHOWN) return notFoundMetadata()
+  if (!person || !(await peoplePagesShown())) return notFoundMetadata()
   return {
     title: person.name,
     description: person.headline,
@@ -32,7 +32,7 @@ export async function generateMetadata({
  * the programmes they mentor (older single-level courses are retired, D98).
  */
 export default async function InstructorPage({ params }: PageProps<'/instructors/[slug]'>) {
-  if (!PEOPLE_PAGES_SHOWN) notFound()
+  if (!(await peoplePagesShown())) notFound()
   const person = await getInstructorBySlug((await params).slug)
   if (!person) notFound()
   const [courses, programmes, allSubjects, t] = await Promise.all([

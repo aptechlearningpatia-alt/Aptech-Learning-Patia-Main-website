@@ -19,9 +19,10 @@ import {
   OWED_INSTALMENT_STATUSES,
   reminderFor,
 } from '../enrollment/rules'
+import { ONLINE_ENROLMENT_OPEN } from '../enrollment/rules'
 import { queueEmail } from '../notifications/queue'
 import type { CheckoutStep } from './service'
-import type { PaymentProvider } from './provider'
+import { paymentProvider, type PaymentProvider } from './provider'
 
 /**
  * Instalment plans (M26, D91): an enrolment's fee in three parts, each paid
@@ -527,7 +528,10 @@ export async function instalmentPlansFor(
         .reduce((sum, part) => sum + part.amountPaise, 0),
       instalments: views,
       next,
+      // Online only while online payment is open and a gateway is set up (D135); else at the office.
       canPay:
+        ONLINE_ENROLMENT_OPEN &&
+        paymentProvider() !== null &&
         !enrollment.feeStatus &&
         !!next &&
         !next.processing &&

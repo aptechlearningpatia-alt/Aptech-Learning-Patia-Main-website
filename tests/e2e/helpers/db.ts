@@ -1,6 +1,6 @@
 import { getPayload, type Payload, type Where } from 'payload'
 
-import type { Batch, SiteSetting } from '../../../src/payload-types'
+import type { Batch, Course, PageContent, SiteSetting } from '../../../src/payload-types'
 import config from '../../../src/payload.config'
 import { assertTestDatabase, clearCollections } from '../../helpers/test-db'
 
@@ -242,6 +242,57 @@ export async function updateSiteSettings(data: Partial<SiteSetting>): Promise<vo
   assertTestDatabase()
   const payload = await getPayload({ config })
   await payload.updateGlobal({ slug: 'site-settings', data, overrideAccess: true })
+}
+
+/** Replaces Page content (home and About words) in the test database; `{}` empties it. */
+export async function setPageContent(data: Partial<PageContent>): Promise<void> {
+  assertTestDatabase()
+  const payload = await getPayload({ config })
+  const empty = {
+    home: {
+      hero: { badge: null, title: null, lede: null },
+      services: { show: true, title: null, lede: null, cards: [] },
+      how: { show: true, title: null, lede: null, steps: [], button: null },
+      faq: { show: true, title: null, items: [] },
+    },
+    about: {
+      title: null,
+      beliefs: { show: true, title: null, items: [] },
+      week: { show: true },
+      promise: { show: true, title: null, items: [] },
+    },
+  }
+  await payload.updateGlobal({
+    slug: 'page-content',
+    data: { ...empty, ...data },
+    overrideAccess: true,
+  })
+}
+
+/** Changes a course by its address (test database only), keeping it published. */
+export async function updateCourse(slug: string, data: Partial<Course>): Promise<void> {
+  assertTestDatabase()
+  const payload = await getPayload({ config })
+  await payload.update({
+    collection: 'courses',
+    where: { slug: { equals: slug } },
+    data,
+    overrideAccess: true,
+  })
+}
+
+/** A course's id by its address (test database only). */
+export async function courseId(slug: string): Promise<number> {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: 'courses',
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 0,
+    draft: true,
+    overrideAccess: true,
+  })
+  return docs[0]!.id
 }
 
 const isoDaysFromNow = (days: number) =>

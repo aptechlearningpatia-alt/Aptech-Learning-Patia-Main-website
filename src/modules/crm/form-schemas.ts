@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { isValidTimeZone } from '@/lib/time'
 import { FINDER_EXPERIENCE, FINDER_WHO } from '@/modules/catalog/finder'
-import { BATCH_TYPES, FINDER_GOALS } from '@/modules/catalog/programmes'
+import { BATCH_TYPES } from '@/modules/catalog/programmes'
 
 import {
   CAREER_REQUEST_TYPES,
@@ -185,7 +185,8 @@ const finderAnswer = <const T extends readonly [string, ...string[]]>(values: T)
  */
 export const finderPlanSchema = z.object({
   who: finderAnswer(FINDER_WHO),
-  goal: finderAnswer(FINDER_GOALS),
+  // A programme's slug (D142); checked against the published programmes when the plan is worked out.
+  goal: z.string({ error: 'answers' }).regex(/^[a-z0-9-]{1,80}$/, { error: 'answers' }),
   experience: finderAnswer(FINDER_EXPERIENCE),
   schedule: finderAnswer(BATCH_TYPES),
   name: z

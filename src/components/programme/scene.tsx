@@ -132,6 +132,26 @@ function Code() {
   )
 }
 
+/** Any subject (D144): three plain layers stacked and floating. */
+function Layers() {
+  return (
+    <div className="scene-3d" style={at('rotateX(55deg) rotateZ(-30deg)')}>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="scene-plate"
+          style={at(`translateZ(${i * 70 - 70}px)`, {
+            animationDelay: `${-i}s`,
+            height: 200,
+            marginTop: -100,
+            opacity: 0.55 + i * 0.2,
+          })}
+        />
+      ))}
+    </div>
+  )
+}
+
 /**
  * A programme's 3D scene (M36, D111): a centrepiece drawn from its art —
  * a node network for AI & ML, a bar chart for data, stacked cloud platforms
@@ -159,6 +179,8 @@ export function ProgrammeScene({
         <Chart />
       ) : art === 'cloud' ? (
         <Cloud labels={cloudLabels} />
+      ) : art === 'general' ? (
+        <Layers />
       ) : (
         <Code />
       )}

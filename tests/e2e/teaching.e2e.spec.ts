@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { mailpitMessages } from '../helpers/mailpit'
 import { expectAccessible } from './helpers/axe'
 import { createTeachingFixture, createUser, resetUsers } from './helpers/db'
+import { logIn } from './helpers/auth'
 
 /** M13: an instructor posts an announcement and moves a class; learners hear about both. */
 const run = Date.now()
@@ -13,13 +14,7 @@ const emails = {
   staff: `sid.${run}@e2e.test`,
 }
 
-async function signIn(page: Page, email: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'))
-}
+const signIn = (page: Page, email: string) => logIn(page, email, PASSWORD)
 
 const inAMonth = () => new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
 
@@ -78,7 +73,9 @@ test.describe.serial('teaching', () => {
     const learnerContext = await browser.newContext()
     const learnerPage = await learnerContext.newPage()
     await signIn(learnerPage, emails.learner)
-    await learnerPage.getByRole('link', { name: 'Open', exact: true }).click()
+    // The dashboard's batch card leads to the batch space.
+    // The batch's own space (its address is the enrolment reference).
+    await learnerPage.locator('main a[href^="/dashboard/LH-"]').first().click()
     await expect(learnerPage.getByRole('heading', { name: 'Bring a laptop' })).toBeVisible()
     await learnerPage.locator('summary', { hasText: 'Full schedule' }).click()
     await expect(learnerPage.getByRole('cell', { name: 'Moved', exact: true })).toBeVisible()

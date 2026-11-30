@@ -11,6 +11,7 @@ import { type Counts, ensure, items } from './catalog'
 import { categories, subjects } from './catalog-data'
 import {
   BATCH_PATTERNS,
+  articleTopics,
   careerArticles,
   learnerStories,
   LEVEL_FEES,
@@ -109,7 +110,8 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
           fullName: p.fullName,
           tone: p.tone,
           art: p.art,
-          finderGoal: p.finderGoal,
+          finderGoalTitle: p.finderGoalTitle,
+          finderGoalLine: p.finderGoalLine,
           headline: p.headline,
           tagline: p.tagline,
           overview: p.overview,
@@ -228,6 +230,20 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
     )
   }
 
+  const topicIds = new Map<string, number>()
+  for (const [order, topic] of articleTopics.entries()) {
+    topicIds.set(
+      topic.slug,
+      await ensure(payload, counts, 'article-topics', { slug: { equals: topic.slug } }, () =>
+        payload.create({
+          collection: 'article-topics',
+          data: { ...topic, order },
+          overrideAccess: true,
+        }),
+      ),
+    )
+  }
+
   for (const a of careerArticles) {
     await ensure(payload, counts, 'articles', { slug: { equals: a.slug } }, () =>
       payload.create({
@@ -236,7 +252,7 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
           title: a.title,
           slug: a.slug,
           excerpt: a.excerpt,
-          topic: a.topic,
+          topic: topicIds.get(a.topic),
           art: a.art,
           body: richText(a.markdown),
           author: mentorIds.get(a.author),

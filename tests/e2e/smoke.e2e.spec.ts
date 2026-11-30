@@ -10,10 +10,11 @@ test.describe('public site', () => {
       page.getByRole('banner').getByRole('link', { name: 'LearnHub', exact: true }),
     ).toBeVisible()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    // Copy only: this may run on an empty catalog, where the programme buttons are left out.
+    // The one main action and the help button are on every page, even with an empty catalog.
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Talk to a Career Advisor' }),
+      page.getByRole('banner').getByRole('link', { name: 'Reserve a seat' }),
     ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Talk to Advisor' }).first()).toBeVisible()
   })
 })
 

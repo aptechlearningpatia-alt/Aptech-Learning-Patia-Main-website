@@ -16,6 +16,9 @@ import {
   listProgrammes,
 } from '@/modules/catalog/queries'
 import { contactLinks } from '@/components/site/contact-links'
+import { MarkedText } from '@/components/site/marked-text'
+import { written } from '@/modules/content/page-content'
+import { getPageContent } from '@/modules/content/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, settings] = await Promise.all([getTranslations('about'), getSiteSettings()])
@@ -49,6 +52,9 @@ const WEEK: { key: WeekKey; look: keyof typeof WEEK_LOOKS; live: boolean }[] = [
 
 const PROMISES = ['numbers', 'stories', 'fees', 'jobs'] as const
 
+/** The marked words of the title: a yellow block. */
+const TITLE_MARK = 'inline-block rounded-xl bg-yellow px-[0.12em] text-black'
+
 /** The boards wrap headings and text plainly (the site's default balances headings). */
 const PLAIN_WRAP = 'block [&_:is(h1,h2,h3,p)]:text-wrap'
 
@@ -60,7 +66,8 @@ const PLAIN_WRAP = 'block [&_:is(h1,h2,h3,p)]:text-wrap'
  * advisor. No figures, prices or promises.
  */
 export default async function AboutPage() {
-  const [programmes, timings, mentors, settings, locale, t, tl, tn] = await Promise.all([
+  const [content, programmes, timings, mentors, settings, locale, t, tl, tn] = await Promise.all([
+    getPageContent(),
     listProgrammes(),
     listBatchTimings(),
     listProgrammeMentors(),
@@ -73,6 +80,23 @@ export default async function AboutPage() {
   const format = createFormat(locale)
   const name = settings.instituteName
   const separator = t('separator')
+  const about = content.about
+  const showPromise = about?.promise?.show !== false
+  const title = written(about?.title)
+  const beliefs = about?.beliefs?.items?.length
+    ? about.beliefs.items.map((item, i) => ({
+        key: item.id ?? String(i),
+        title: item.title,
+        body: item.body,
+      }))
+    : BELIEFS.map((key) => ({
+        key,
+        title: t(`beliefs.items.${key}.title`),
+        body: t(`beliefs.items.${key}.body`),
+      }))
+  const promises = about?.promise?.items?.length
+    ? about.promise.items.map((item, i) => ({ key: item.id ?? String(i), text: item.text }))
+    : PROMISES.map((key) => ({ key, text: t(`promise.items.${key}`) }))
 
   const levels = LEVELS.filter((level) => programmes.some((p) => p.levels.includes(level)))
   const facts = [
@@ -123,13 +147,13 @@ export default async function AboutPage() {
         <div className="container-page flex flex-col gap-6 motion-safe:animate-rise">
           <p className="annot text-ink-soft">{t('hero.label', { name })}</p>
           <h1 id="about-title" className="max-w-[68.75rem] text-h1 leading-[1.15]">
-            {t.rich('hero.title', {
-              mark: (chunks) => (
-                <span className="inline-block rounded-xl bg-yellow px-[0.12em] text-black">
-                  {chunks}
-                </span>
-              ),
-            })}
+            {title ? (
+              <MarkedText text={title} markClass={TITLE_MARK} />
+            ) : (
+              t.rich('hero.title', {
+                mark: (chunks) => <span className={TITLE_MARK}>{chunks}</span>,
+              })
+            )}
           </h1>
           {facts.length > 0 && (
             <dl
@@ -147,88 +171,92 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="beliefs-title"
-        className="on-black border-y border-transparent bg-paper bg-[radial-gradient(40%_60%_at_100%_0%,color-mix(in_srgb,var(--yellow)_16%,transparent),transparent_70%)] py-24 dark:border-rule"
-      >
-        <div className="container-page flex flex-col gap-10">
-          <div className="flex max-w-[47.5rem] flex-col gap-3">
-            <p className="annot text-yellow">{t('beliefs.label')}</p>
-            <h2 id="beliefs-title" className="text-h2 leading-[1.15]">
-              {t('beliefs.title')}
-            </h2>
-          </div>
-          <ol className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,16.25rem),1fr))] gap-4">
-            {BELIEFS.map((key, i) => (
-              <li
-                key={key}
-                className="flex flex-col gap-3 rounded-3xl border border-ink/10 bg-paper-raised p-[1.625rem]"
-              >
-                <span
-                  aria-hidden
-                  className="font-display text-[2.75rem] leading-none font-bold tracking-[-0.02em] text-yellow"
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="text-[1.375rem] leading-[1.15] tracking-[-0.02em]">
-                  {t(`beliefs.items.${key}.title`)}
-                </h3>
-                <p className="text-[0.9375rem] leading-[1.6] text-ink/80">
-                  {t(`beliefs.items.${key}.body`)}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="week-title" className="py-24">
-        <div className="container-page flex flex-col gap-8">
-          <div className="flex max-w-[51.25rem] flex-col gap-3">
-            <p className="annot text-ink-soft">{t('week.label')}</p>
-            <h2 id="week-title" className="text-h2 leading-[1.15]">
-              {t('week.title', { name })}
-            </h2>
-            <p className="leading-[1.6] text-ink-soft">{weekLede}</p>
-          </div>
-          <ol className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
-            {WEEK.map(({ key, look, live }) => {
-              const style = WEEK_LOOKS[look]
-              return (
+      {about?.beliefs?.show !== false && (
+        <section
+          aria-labelledby="beliefs-title"
+          className="on-black border-y border-transparent bg-paper bg-[radial-gradient(40%_60%_at_100%_0%,color-mix(in_srgb,var(--yellow)_16%,transparent),transparent_70%)] py-24 dark:border-rule"
+        >
+          <div className="container-page flex flex-col gap-10">
+            <div className="flex max-w-[47.5rem] flex-col gap-3">
+              <p className="annot text-yellow">{t('beliefs.label')}</p>
+              <h2 id="beliefs-title" className="text-h2 leading-[1.15]">
+                {written(about?.beliefs?.title) ?? t('beliefs.title')}
+              </h2>
+            </div>
+            <ol className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,16.25rem),1fr))] gap-4">
+              {beliefs.map((belief, i) => (
                 <li
-                  key={key}
-                  className={cn(
-                    'flex min-h-[12.5rem] flex-col gap-2.5 rounded-[1.375rem] border p-5',
-                    style.card,
-                  )}
+                  key={belief.key}
+                  className="flex flex-col gap-3 rounded-3xl border border-ink/10 bg-paper-raised p-[1.625rem]"
                 >
-                  <p className={cn('annot', style.sub)}>{dayLabel(key, live)}</p>
-                  <h3 className="text-xl leading-[1.15] tracking-[-0.02em]">
-                    {t(`week.items.${key}.title`)}
+                  <span
+                    aria-hidden
+                    className="font-display text-[2.75rem] leading-none font-bold tracking-[-0.02em] text-yellow"
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="text-[1.375rem] leading-[1.15] tracking-[-0.02em]">
+                    {belief.title}
                   </h3>
-                  <p className={cn('text-sm leading-normal', style.sub)}>
-                    {t(`week.items.${key}.body`)}
-                  </p>
+                  <p className="text-[0.9375rem] leading-[1.6] text-ink/80">{belief.body}</p>
                 </li>
-              )
-            })}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="promise-title" className="pb-24">
-        <div className="container-page flex flex-wrap gap-4">
-          <div className="flex flex-[1_1_26.25rem] flex-col gap-3.5 rounded-[1.75rem] bg-yellow p-8 text-black">
-            <p className="annot">{t('promise.label')}</p>
-            <h2 id="promise-title" className="text-[1.875rem] leading-[1.1]">
-              {t('promise.title')}
-            </h2>
-            <ul className="flex list-disc flex-col gap-2 pl-5 leading-normal">
-              {PROMISES.map((key) => (
-                <li key={key}>{t(`promise.items.${key}`)}</li>
               ))}
-            </ul>
+            </ol>
           </div>
+        </section>
+      )}
+
+      {about?.week?.show !== false && (
+        <section aria-labelledby="week-title" className="py-24">
+          <div className="container-page flex flex-col gap-8">
+            <div className="flex max-w-[51.25rem] flex-col gap-3">
+              <p className="annot text-ink-soft">{t('week.label')}</p>
+              <h2 id="week-title" className="text-h2 leading-[1.15]">
+                {t('week.title', { name })}
+              </h2>
+              <p className="leading-[1.6] text-ink-soft">{weekLede}</p>
+            </div>
+            <ol className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
+              {WEEK.map(({ key, look, live }) => {
+                const style = WEEK_LOOKS[look]
+                return (
+                  <li
+                    key={key}
+                    className={cn(
+                      'flex min-h-[12.5rem] flex-col gap-2.5 rounded-[1.375rem] border p-5',
+                      style.card,
+                    )}
+                  >
+                    <p className={cn('annot', style.sub)}>{dayLabel(key, live)}</p>
+                    <h3 className="text-xl leading-[1.15] tracking-[-0.02em]">
+                      {t(`week.items.${key}.title`)}
+                    </h3>
+                    <p className={cn('text-sm leading-normal', style.sub)}>
+                      {t(`week.items.${key}.body`)}
+                    </p>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby={showPromise ? 'promise-title' : 'about-mentors'} className="pb-24">
+        <div className="container-page flex flex-wrap gap-4">
+          {showPromise && (
+            <div className="flex flex-[1_1_26.25rem] flex-col gap-3.5 rounded-[1.75rem] bg-yellow p-8 text-black">
+              <p className="annot">{t('promise.label')}</p>
+              <h2 id="promise-title" className="text-[1.875rem] leading-[1.1]">
+                {written(about?.promise?.title) ?? t('promise.title')}
+              </h2>
+              <ul className="flex list-disc flex-col gap-2 pl-5 leading-normal">
+                {promises.map((promise) => (
+                  <li key={promise.key}>{promise.text}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {mentors.length > 0 && (
             <div className="flex min-w-0 flex-[2_1_35rem] flex-col gap-4 rounded-[1.75rem] border border-rule bg-paper-raised p-8">
               <h2 id="about-mentors" className="annot text-ink-soft">

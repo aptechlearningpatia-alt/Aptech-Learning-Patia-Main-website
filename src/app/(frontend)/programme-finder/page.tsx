@@ -20,7 +20,8 @@ export async function generateMetadata({
   ])
   const title = t('finder')
   const description = t('finderDescription')
-  const answered = Object.keys(readFinderAnswers(params)).length > 0
+  // Any answer in the address (even one no longer offered) makes a page variant.
+  const answered = ['who', 'goal', 'experience', 'schedule'].some((q) => params[q] !== undefined)
   return {
     title,
     description,
@@ -52,7 +53,6 @@ export default async function ProgrammeFinderPage({
   searchParams,
 }: PageProps<'/programme-finder'>) {
   const params = await searchParams
-  const answers = readFinderAnswers(params)
   const flag = (name: string) =>
     (Array.isArray(params[name]) ? params[name][0] : params[name]) === '1'
   const [catalog, t, locale] = await Promise.all([
@@ -60,6 +60,7 @@ export default async function ProgrammeFinderPage({
     getTranslations('finder'),
     getLocale(),
   ])
+  const answers = readFinderAnswers(params, catalog.programmes)
   const ready = catalog.programmes.length > 0
   return (
     <div className={PLAIN_WRAP}>

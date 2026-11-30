@@ -4,10 +4,9 @@
  * quotes, fees, dates and batch times are replaced with real data before
  * launch. Portraits in ./images are DiceBear "Notionists" avatars (CC0 1.0).
  */
-import type { ArticleArt, ArticleTopic } from '@/modules/content/topics'
+import type { ArticleArt } from '@/modules/content/topics'
 import type {
   BatchType,
-  FinderGoal,
   Level,
   PhaseKind,
   ProgrammeArt,
@@ -38,8 +37,9 @@ export type SeedProgramme = {
   fullName: string
   tone: SubjectTone
   art: ProgrammeArt
-  /** The programme finder's "I want to…" answer this programme fits (M23). */
-  finderGoal: FinderGoal
+  /** The programme finder's "I want to…" answer for this programme and its line (D142). */
+  finderGoalTitle: string
+  finderGoalLine: string
   headline: string
   tagline: string
   overview: string
@@ -89,7 +89,8 @@ export const programmes: SeedProgramme[] = [
     fullName: 'AI & Machine Learning Career Accelerator',
     tone: 'violet',
     art: 'network',
-    finderGoal: 'ai',
+    finderGoalTitle: 'Work with AI',
+    finderGoalLine: 'Build models and LLM-powered tools',
     headline: 'Learn how AI works. Build apps that use it.',
     tagline: 'Build machine learning models and practical AI apps.',
     overview:
@@ -186,7 +187,8 @@ export const programmes: SeedProgramme[] = [
     fullName: 'Data Science with AI Career Accelerator',
     tone: 'teal',
     art: 'chart',
-    finderGoal: 'data',
+    finderGoalTitle: 'Work with data',
+    finderGoalLine: 'Find answers in numbers and dashboards',
     headline: 'Turn data into answers people can use.',
     tagline: 'Use data to build dashboards, forecasts and better decisions.',
     overview:
@@ -279,7 +281,8 @@ export const programmes: SeedProgramme[] = [
     fullName: 'Full Stack Development with AI Career Accelerator',
     tone: 'coral',
     art: 'code',
-    finderGoal: 'apps',
+    finderGoalTitle: 'Build apps',
+    finderGoalLine: 'Websites and apps people use',
     headline: 'Build complete websites and apps, with AI inside.',
     tagline: 'Build full websites and apps, with AI features built in.',
     overview:
@@ -375,7 +378,8 @@ export const programmes: SeedProgramme[] = [
     fullName: 'Multi-Cloud with DevOps Career Accelerator',
     tone: 'sky',
     art: 'cloud',
-    finderGoal: 'cloud',
+    finderGoalTitle: 'Run cloud systems',
+    finderGoalLine: 'Automate and keep systems running',
     headline: 'Learn to run the systems every app depends on.',
     tagline: 'Set up, automate and run apps on AWS, Azure and Google Cloud.',
     overview:
@@ -664,11 +668,22 @@ export const learnerStories: {
   },
 ]
 
+/** The sample blog topics (D143), in filter order; `slug` is the filter's address value. */
+export const articleTopics: { slug: string; name: string; art: ArticleArt }[] = [
+  { slug: 'ai', name: 'AI', art: 'network' },
+  { slug: 'data', name: 'Data', art: 'bars' },
+  { slug: 'full-stack', name: 'Full stack', art: 'code' },
+  { slug: 'cloud-devops', name: 'Cloud & DevOps', art: 'cloud' },
+  { slug: 'careers', name: 'Career guide', art: 'path' },
+  { slug: 'interview-prep', name: 'Interview prep', art: 'chat' },
+]
+
 export const careerArticles: {
   slug: string
   title: string
   excerpt: string
-  topic: ArticleTopic
+  /** A sample topic's slug. */
+  topic: string
   art: ArticleArt
   author: string
   /** Days before the seed runs, for publish dates. */
@@ -682,7 +697,7 @@ export const careerArticles: {
     title: 'Which tech career fits you? A 5-minute guide',
     excerpt:
       'AI, data, full stack or cloud: what the work looks like day to day, what you need to start, and how to test your interest before you commit.',
-    topic: 'career_guide',
+    topic: 'careers',
     art: 'path',
     author: 'ananya-mishra',
     daysAgo: 6,
@@ -721,7 +736,7 @@ Pick the "try it first" task that sounds most fun and spend a weekend on it. If 
     slug: 'mock-interview-checklist-cloud-devops',
     title: 'Mock interview checklist for cloud and DevOps roles',
     excerpt: 'What interviewers check in a cloud round, and a 20-point list to practise against.',
-    topic: 'interview_prep',
+    topic: 'interview-prep',
     art: 'chat',
     author: 'ananya-mishra',
     daysAgo: 4,
@@ -825,7 +840,7 @@ Learn the statistics behind evaluation, train a few classical models, then build
     title: 'Your first full-stack project, planned over four weekends',
     excerpt:
       'A small app with login, a database and one AI feature — broken into weekend-sized steps.',
-    topic: 'full_stack',
+    topic: 'full-stack',
     art: 'code',
     author: 'arjun-mohanty',
     daysAgo: 14,
@@ -856,7 +871,7 @@ The live link, the repository, and one story about something that broke and how 
     title: 'How to explain your project in a technical interview',
     excerpt:
       'A simple structure: the problem, your choices, what broke, and what you would do next.',
-    topic: 'interview_prep',
+    topic: 'interview-prep',
     art: 'chat',
     author: 'arjun-mohanty',
     daysAgo: 16,
@@ -886,7 +901,7 @@ Time yourself: two minutes for the overview, then let the interviewer ask questi
     slug: 'linux-commands-every-day',
     title: 'The Linux commands you’ll use every single day',
     excerpt: 'Twenty commands, what they are for, and the mistakes everyone makes with them once.',
-    topic: 'cloud_devops',
+    topic: 'cloud-devops',
     art: 'cloud',
     author: 'ananya-mishra',
     daysAgo: 18,

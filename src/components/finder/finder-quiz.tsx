@@ -8,7 +8,7 @@ import { FieldError, FormAlert } from '@/components/forms/fields'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
-  FINDER_OPTIONS,
+  finderOptions,
   FINDER_PATH,
   FINDER_QUESTIONS,
   type FinderAnswers,
@@ -18,7 +18,7 @@ import {
   planSoFar,
 } from '@/modules/catalog/finder'
 
-import { OPTION_ICONS } from './finder-icons'
+import { GOAL_ICONS, OPTION_ICONS } from './finder-icons'
 
 const TOTAL = FINDER_QUESTIONS.length
 
@@ -204,13 +204,13 @@ function QuestionGroup({
   onChoose: (question: FinderQuestion, value: string, advance: boolean) => void
 }) {
   const t = useTranslations('finder')
-  const options = FINDER_OPTIONS[question] as readonly string[]
+  const options = finderOptions(question, catalog.programmes)
+  const goalOf = (value: string) =>
+    question === 'goal' ? catalog.programmes.find((p) => p.goal === value) : undefined
   const titleId = `finder-q-${question}-title`
   const helpId = `finder-q-${question}-help`
   const errorId = `finder-q-${question}-error`
   const missing = incomplete && !answers[question]
-  const toneOf = (value: string) =>
-    question === 'goal' ? catalog.programmes.find((p) => p.goal === value)?.tone : undefined
 
   return (
     <div className="finder-step flex flex-col gap-7" data-current={current || undefined}>
@@ -253,8 +253,9 @@ function QuestionGroup({
         )}
       >
         {options.map((value) => {
-          const Icon = OPTION_ICONS[question][value]
-          const tone = toneOf(value)
+          const goal = goalOf(value)
+          const Icon = goal ? GOAL_ICONS[goal.art] : OPTION_ICONS[question][value]
+          const tone = goal?.tone
           const optionTitle = `finder-${question}-${value}-title`
           const optionDesc = `finder-${question}-${value}-desc`
           const schedule =
@@ -264,7 +265,9 @@ function QuestionGroup({
               ? schedule
                 ? t('questions.schedule.description', schedule)
                 : t(`questions.schedule.options.${value}.fallback` as never)
-              : t(`questions.${question}.options.${value}.description` as never)
+              : goal
+                ? (goal.goalLine ?? '')
+                : t(`questions.${question}.options.${value}.description` as never)
           return (
             <label
               key={value}
@@ -319,7 +322,7 @@ function QuestionGroup({
                 id={optionTitle}
                 className="mt-auto font-display text-[1.5625rem] leading-[1.1] font-bold tracking-[-0.02em]"
               >
-                {t(`questions.${question}.options.${value}.title` as never)}
+                {goal ? goal.goalTitle : t(`questions.${question}.options.${value}.title` as never)}
               </span>
               <span
                 id={optionDesc}

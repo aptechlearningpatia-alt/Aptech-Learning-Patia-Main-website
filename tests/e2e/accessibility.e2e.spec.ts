@@ -2,36 +2,23 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { settle } from './helpers/axe'
-import {
-  seedSampleCatalog,
-  seedSampleContent,
-  seedSampleEvaluations,
-  seedSampleProgrammes,
-} from './helpers/db'
+import { seedSampleCatalog, seedSampleContent, seedSampleProgrammes } from './helpers/db'
 
 /** WCAG 2.2 AA checks (axe-core) on every kind of public page, in both themes, at desktop and phone widths. */
 const PAGES = [
   '/',
-  '/courses',
-  '/courses?category=intensive&fee=under10k',
-  '/courses/python-with-machine-learning',
-  '/courses/python-with-machine-learning/batches/pyml-eve-a',
+  '/programmes',
   '/programmes/ai-and-machine-learning',
   '/programmes/cloud-and-devops?level=intermediate&type=weekend',
-  '/courses/compare?courses=sql-for-data-analysis,java-programming',
-  '/learning-paths',
-  '/learning-paths/btech-student',
-  '/career-services',
+  '/programme-finder',
+  '/programme-finder?who=working&goal=data-science-and-analytics&experience=some&schedule=weekend',
+  '/resources',
   '/articles',
+  '/articles?topic=careers',
   '/articles/switching-careers-into-data',
-  '/hackathons',
-  '/hackathons/clean-the-sales-data',
-  '/hackathons/results?q=sales',
-  '/career-evaluation',
-  '/career-evaluation/ai-ml-readiness',
+  '/about',
   '/privacy',
-  '/contact?course=sql-for-data-analysis',
-  '/book-a-demo',
+  '/contact',
   '/login',
   '/register',
   '/forgot-password',
@@ -41,13 +28,19 @@ const PAGES = [
   '/no/such/page',
 ]
 
+/** Dialogs every public page can open, checked open on the home page. */
+const DIALOGS: { open: { role: 'link' | 'button'; name: string }; dialog: string }[] = [
+  { open: { role: 'link', name: 'Reserve a seat' }, dialog: 'Reserve a seat' },
+  { open: { role: 'link', name: 'Talk to Advisor' }, dialog: 'Talk to Advisor' },
+  { open: { role: 'button', name: 'Ask a question' }, dialog: 'Ask a question' },
+]
+
 test.describe('accessibility', () => {
   test.beforeAll(async () => {
     await seedSampleCatalog()
     await seedSampleContent()
     // seedSampleContent() clears every story and article: put the programmes' back for the home page.
     await seedSampleProgrammes()
-    await seedSampleEvaluations()
   })
 
   for (const theme of ['light', 'dark'] as const) {
@@ -64,9 +57,11 @@ test.describe('accessibility', () => {
         test.setTimeout(240_000)
         await context.addCookies([{ name: 'theme', value: theme, url: baseURL! }])
         await page.setViewportSize(viewport)
+        // Colours are checked as they finally show: scroll-driven fades would otherwise be
+        // measured half-way (motion is off for these visitors anyway, D104).
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         const problems: string[] = []
-        for (const path of PAGES) {
-          await page.goto(path)
+        const check = async (path: string) => {
           // Measure the settled page, not mid-way through an entrance fade.
           await settle(page)
           const { violations } = await new AxeBuilder({ page })
@@ -84,6 +79,22 @@ test.describe('accessibility', () => {
                 .join(' | ')}`,
             )
           }
+        }
+        for (const path of PAGES) {
+          await page.goto(path)
+          await check(path)
+        }
+        for (const { open, dialog } of DIALOGS) {
+          await page.goto('/')
+          await page.waitForLoadState('networkidle')
+          // Phones show the header's actions in the bottom bar instead: use the one on screen.
+          await page
+            .getByRole(open.role, { name: open.name, exact: true })
+            .filter({ visible: true })
+            .first()
+            .click()
+          await expect(page.getByRole('dialog', { name: dialog })).toBeVisible()
+          await check(`/ with "${dialog}" open`)
         }
         expect(problems).toEqual([])
       })

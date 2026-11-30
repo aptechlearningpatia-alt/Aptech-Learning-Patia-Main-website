@@ -12,8 +12,6 @@ import {
 import {
   BATCH_TYPE_LABELS,
   BATCH_TYPES,
-  FINDER_GOAL_LABELS,
-  FINDER_GOALS,
   LEVEL_LABELS,
   LEVELS,
 } from '@/modules/catalog/programmes'
@@ -201,11 +199,8 @@ export const Inquiries: CollectionConfig = {
               'I am',
               FINDER_WHO.map((value) => ({ value, label: WHO_LABELS[value] })),
             ),
-            readOnlySelect(
-              'goal',
-              'I want to',
-              FINDER_GOALS.map((value) => ({ value, label: FINDER_GOAL_LABELS[value] })),
-            ),
+            // The programme picked under "I want to…" (its address, D142).
+            { name: 'goal', type: 'text', label: 'I want to', admin: { readOnly: true } },
             readOnlySelect(
               'experience',
               'Experience',

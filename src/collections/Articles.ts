@@ -4,7 +4,7 @@ import { isStaff, isStaffOrPublished } from '@/access'
 import { hasRole } from '@/access/roles'
 import { seoFields, slugField } from '@/fields'
 import { invalidateOnChange } from '@/lib/cache'
-import { ARTICLE_ARTS, ARTICLE_TOPIC_LABELS, ARTICLE_TOPICS } from '@/modules/content/topics'
+import { ARTICLE_ARTS } from '@/modules/content/topics'
 
 /** Beginner guides and articles. The page shows when it was last updated. */
 export const Articles: CollectionConfig = {
@@ -27,8 +27,9 @@ export const Articles: CollectionConfig = {
       fields: [
         {
           name: 'topic',
-          type: 'select',
-          options: ARTICLE_TOPICS.map((value) => ({ value, label: ARTICLE_TOPIC_LABELS[value] })),
+          type: 'relationship',
+          relationTo: 'article-topics',
+          admin: { description: 'Blog topics are listed under Content → Blog topics.' },
         },
         {
           name: 'art',
