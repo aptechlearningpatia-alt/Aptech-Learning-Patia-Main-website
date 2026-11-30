@@ -1,4 +1,4 @@
-import { BRAND_MARK } from './brand-mark'
+import { LOGO_PAW_PNG, LOGO_PNG } from './logo-data'
 import { HEX, PROGRAMME_HEX } from './palette'
 
 /**
@@ -7,31 +7,25 @@ import { HEX, PROGRAMME_HEX } from './palette'
  */
 const C = HEX
 
-/** The brand mark as plain SVG (Satori can't use CSS classes). */
-function Mark({ size }: { size: number }) {
+/** The logo at a given height (Satori draws images only from data, with explicit sizes). */
+function Logo({ height }: { height: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32">
-      <circle {...BRAND_MARK.start} fill={C.yellow} />
-      <path
-        d={BRAND_MARK.route}
-        fill="none"
-        stroke={C.yellow}
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
-      <circle {...BRAND_MARK.goal} fill="none" stroke={C.yellow} strokeWidth={3} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- next/og renders plain elements only
+    <img
+      src={LOGO_PNG.src}
+      alt=""
+      width={Math.round((height * LOGO_PNG.width) / LOGO_PNG.height)}
+      height={height}
+    />
   )
 }
 
-/** 1200×630 social card on black: the brand, a big title, up to three facts and the four programme colours along the foot. */
+/** 1200×630 social card on black: the logo, a big title, up to three facts and the four programme colours along the foot. */
 export function OgCard({
-  brand,
   title,
   kicker,
   facts,
 }: {
-  brand: string
   title: string
   kicker?: string
   facts?: string[]
@@ -49,8 +43,7 @@ export function OgCard({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', fontSize: 38, fontWeight: 700 }}>
-        <Mark size={52} />
-        <div style={{ display: 'flex', marginLeft: 16 }}>{brand}</div>
+        <Logo height={84} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto' }}>
         {kicker && (
@@ -93,7 +86,7 @@ export function OgCard({
   )
 }
 
-/** Square app icon: the yellow route mark on black (inside the maskable safe zone). */
+/** Square app icon: the logo's paw on black (inside the maskable safe zone). */
 export function AppIcon({ size }: { size: number }) {
   return (
     <div
@@ -106,7 +99,13 @@ export function AppIcon({ size }: { size: number }) {
         backgroundColor: C.black,
       }}
     >
-      <Mark size={Math.round(size * 0.58)} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain elements only */}
+      <img
+        src={LOGO_PAW_PNG.src}
+        alt=""
+        width={Math.round(size * 0.8)}
+        height={Math.round(size * 0.8)}
+      />
     </div>
   )
 }

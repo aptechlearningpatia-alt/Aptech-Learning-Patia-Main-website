@@ -19,11 +19,47 @@ import {
   PLAN_INCLUSIONS,
   programmeFaqs,
   programmes,
+  type SeedProgramme,
 } from './programmes-data'
 
 const IMAGES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'images')
 
 const LEVEL_CODES = { beginner: 'BEG', intermediate: 'INT', advanced: 'ADV' } as const
+
+/**
+ * A sample programme's syllabus as the course stores it: its names, overview
+ * and career paths, its phases (the course's and the internship's weeks), the FAQs, and the outcomes, modules,
+ * projects and length the syllabus PDF and older pages read. The course's
+ * length is its longest level's.
+ */
+export function programmeSyllabus(p: SeedProgramme) {
+  return {
+    title: p.title,
+    shortName: p.shortName,
+    fullName: p.fullName,
+    overview: p.overview,
+    careerPaths: items(p.careerPaths),
+    phases: p.phases.map((ph) => ({
+      kind: ph.kind,
+      title: ph.title,
+      outcome: ph.outcome,
+      weeks: ph.weeks,
+      skills: items(ph.skills),
+      topics: ph.topics.map(([title, detail]) => ({ title, detail })),
+      project: ph.project,
+      whyItMatters: ph.whyItMatters,
+    })),
+    faqs: programmeFaqs,
+    outcomes: items(p.phases.map((ph) => ph.outcome)),
+    modules: p.phases.map((ph) => ({
+      title: ph.title,
+      summary: ph.outcome,
+      topics: items(ph.topics.map(([title]) => title)),
+    })),
+    projects: p.phases.map((ph) => ({ title: ph.project, description: ph.whyItMatters })),
+    durationWeeks: Math.max(...LEVELS.map((level) => levelWeeks(p.phases, level))),
+  }
+}
 
 /** The first Monday at least three weeks from `today`, so sample batches are always upcoming. */
 export function firstSampleStart(today: string): string {
@@ -33,8 +69,8 @@ export function firstSampleStart(today: string): string {
 }
 
 /**
- * Seeds the four sample programmes (D61) with mentors, a batch for every
- * level and batch type, learner stories and career articles. Idempotent:
+ * Seeds the sample programmes (D61) with mentors, a batch for every level a
+ * programme offers and every batch type, learner stories and career articles. Idempotent:
  * existing records (matched by slug, code, filename or headline) are left as
  * they are, so staff edits survive re-seeding.
  */
@@ -105,29 +141,14 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
         data: {
           slug: p.slug,
           order: index + 1,
-          title: p.title,
-          shortName: p.shortName,
-          fullName: p.fullName,
           tone: p.tone,
           art: p.art,
           finderGoalTitle: p.finderGoalTitle,
           finderGoalLine: p.finderGoalLine,
           headline: p.headline,
           tagline: p.tagline,
-          overview: p.overview,
-          careerPaths: items(p.careerPaths),
-          phases: p.phases.map((ph) => ({
-            kind: ph.kind,
-            title: ph.title,
-            outcome: ph.outcome,
-            weeks: ph.weeks,
-            skills: items(ph.skills),
-            topics: ph.topics.map(([title, detail]) => ({ title, detail })),
-            project: ph.project,
-            whyItMatters: ph.whyItMatters,
-          })),
+          ...programmeSyllabus(p),
           labs: p.labs.map((lab) => ({ ...lab, tags: items(lab.tags) })),
-          faqs: programmeFaqs,
           instructors: [mentor],
           // Fields the older course pages read.
           category: categoryId,
@@ -136,17 +157,9 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
           audiences: ['college_students', 'career_switchers', 'working_professionals'],
           language: 'english',
           deliveryMode: 'live_online',
-          outcomes: items(p.phases.map((ph) => ph.outcome)),
-          modules: p.phases.map((ph) => ({
-            title: ph.title,
-            summary: ph.outcome,
-            topics: items(ph.topics.map(([title]) => title)),
-          })),
-          projects: p.phases.map((ph) => ({ title: ph.project, description: ph.whyItMatters })),
           teachingHours: 144,
-          durationWeeks: levelWeeks(p.phases, 'beginner'),
           recordings: { available: true, accessDays: 180 },
-          certificate: { type: 'institute_completion', issuer: 'LearnHub' },
+          certificate: { type: 'institute_completion', issuer: 'Aptech Learning' },
           searchKeywords: p.careerPaths.join(', '),
           _status: p.draft ? 'draft' : 'published',
         },
@@ -166,6 +179,8 @@ export async function seedProgrammes(payload: Payload): Promise<Counts> {
 
     for (const level of LEVELS) {
       const weeks = levelWeeks(p.phases, level)
+      // A level the programme doesn't offer has no batches.
+      if (!weeks) continue
       for (const type of BATCH_TYPES) {
         const pattern = BATCH_PATTERNS[type]
         const code = `${p.code}-${LEVEL_CODES[level]}-${pattern.code}`

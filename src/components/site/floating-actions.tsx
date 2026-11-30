@@ -1,5 +1,5 @@
 import type { AssistantContext } from '@/modules/catalog/assistant'
-import { levelSpans, type ProgrammeSummary } from '@/modules/catalog/programmes'
+import { fromBasicsLevel, levelSpans, type ProgrammeSummary } from '@/modules/catalog/programmes'
 import type { BatchTiming } from '@/modules/catalog/timings'
 
 import { SiteFloating } from './site-assistant'
@@ -25,7 +25,7 @@ export function FloatingActions({
       shortName: p.shortName,
       tagline: p.tagline,
       projects: p.phases.map((phase) => phase.project),
-      hasBeginner: p.levels.includes('beginner'),
+      hasBeginner: fromBasicsLevel(p.levels) !== null,
     })),
     levelSpans: levelSpans(programmes),
     batchTypes: timings.map((row) => row.batchType),

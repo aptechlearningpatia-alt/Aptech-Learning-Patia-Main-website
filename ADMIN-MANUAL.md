@@ -100,7 +100,7 @@ Tip: filter the list by **Stage = New** each morning, and by **Assignee = you**.
 | **Colour** | Accent colour family (all courses use the brand colours). |
 | **Drawing** | The picture on cards and at the top of the course page: network, bar chart, code, cloud, or **stacked layers** for any other subject. |
 | **Programme finder answer / line** | How the course appears in the finder's "I want to…" question, e.g. "Work with AI" and "Build models and LLM-powered tools". Empty fields use the short name and tagline. |
-| **Phases** | The curriculum, in order. Each phase has a title, what you learn, topics, skills, a project and **weeks per level** (Beginner, Intermediate, Advanced). A level is offered when at least one phase has weeks for it. |
+| **Phases** | The curriculum, in order. Each phase has a title, what you learn, topics, skills, a project and **weeks per level** (Internship: one month on a live project; Intermediate: three months from the basics; Advanced: the full six months). A level is offered when at least one phase has weeks for it. A phase with weeks only under Internship is an internship week and is not listed as part of the course. |
 | **Labs, career paths, FAQs** | Shown on the course page. The FAQs also feed the "Ask a question" assistant on that page. |
 | **Slug** | The address: `/programmes/<slug>`. Changing it changes the page's address, so avoid that once a course is live. |
 
@@ -109,8 +109,8 @@ course picker, in the finder and in the sitemap straight away.
 
 - **Remove a course from the site:** open it, use the status menu next to the Publish button
   and choose **Unpublish**. Its page disappears, but its batches, learners and history stay.
-- **Home page courses:** the home page shows up to three courses. Choose which, and in what
-  order, in **Site settings → Home page courses**. Empty: the first three published courses.
+- **Home page courses:** the home page shows up to four courses. Choose which, and in what
+  order, in **Site settings → Home page courses**. Empty: the first four published courses.
 
 The public site never shows prices (the advisor explains fees on the call). Fees are kept on
 batches for enrolment and receipts.
@@ -220,7 +220,7 @@ emailed to the learner and recorded in the audit log.
     Advisor".
 - **How it works:** title, text, the steps, and the button under them.
 - **FAQs:** questions and answers. In an answer, `{levels}` becomes the live level lengths
-  (e.g. "Beginner 24 weeks…") and `{batches}` the live batch days and times.
+  (e.g. "Internship 4 weeks…") and `{batches}` the live batch days and times.
 
 **About page:** the title, "How we teach" (the beliefs), the "A typical week" switch, and
 "Our promise".
@@ -232,8 +232,9 @@ the built-in text. Click **Save**: the site changes at once.
 
 **System → Site settings:**
 
-- **Institute name, tagline and logo.** The tagline is also the description search engines
-  show for the home page.
+- **Institute name, tagline and logo.** The logo is the full one, with the name in it (a wide
+  image, about 360 × 140); empty shows the built-in logo. The tagline is also the description
+  search engines show for the home page.
 - **Home page courses** (see 4.1).
 - **Contact:**
   - contact email, and the staff notification email (where lead alerts go);

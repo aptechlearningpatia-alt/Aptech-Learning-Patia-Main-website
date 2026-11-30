@@ -51,14 +51,82 @@ export type SeedProgramme = {
   phases: SeedPhase[]
 }
 
-/** Weeks per phase at each level: Beginner runs all five, Intermediate skips the foundation, Advanced starts at the third phase. */
+/**
+ * Weeks per phase of a five-phase programme. Intermediate is the first three
+ * months (the first three phases, 12 weeks); Advanced is the full six months
+ * (all five, 24 weeks). The one-month Internship (stored as the `beginner`
+ * level) has its own four one-week phases: see `internship`.
+ */
 const WEEKS: Weeks[] = [
-  { beginner: 4 },
-  { beginner: 5, intermediate: 4 },
-  { beginner: 5, intermediate: 4, advanced: 4 },
-  { beginner: 5, intermediate: 4, advanced: 4 },
-  { beginner: 5, intermediate: 4, advanced: 4 },
+  { intermediate: 4, advanced: 4 },
+  { intermediate: 4, advanced: 5 },
+  { intermediate: 4, advanced: 5 },
+  { advanced: 5 },
+  { advanced: 5 },
 ]
+
+/** A month of the six-month syllabus: the first three months are also the Intermediate course. */
+const FIRST_HALF: Weeks = { intermediate: 4, advanced: 4 }
+const SECOND_HALF: Weeks = { advanced: 4 }
+
+/** One week of an internship: what is done, and what is handed in on Friday. */
+type InternshipWeek = {
+  title: string
+  outcome: string
+  skills: string[]
+  topics: [title: string, detail: string][]
+  /** The week's output, reviewed by the mentor. */
+  output: string
+  whyItMatters: string
+}
+
+const INTERNSHIP_KINDS: PhaseKind[] = ['foundation', 'core', 'specialisation', 'capstone']
+
+/**
+ * The one-month internship (from the 2026 internship syllabus): one live
+ * project in four weekly sprints, each ending in a mentor review. Stored as
+ * four phases that run only at the Internship level, one week each.
+ */
+const internship = (weeks: [InternshipWeek, InternshipWeek, InternshipWeek, InternshipWeek]) =>
+  weeks.map(
+    (week, i): SeedPhase => ({
+      kind: INTERNSHIP_KINDS[i]!,
+      title: `Internship week ${i + 1}: ${week.title}`,
+      outcome: week.outcome,
+      skills: week.skills,
+      topics: week.topics,
+      project: week.output,
+      whyItMatters: week.whyItMatters,
+      weeks: { beginner: 1 },
+    }),
+  )
+
+/** The last internship week is the same on every track, after its first step. */
+const presentWeek = (first: [string, string]): InternshipWeek => ({
+  title: 'Present',
+  outcome: 'Present your project to a review panel and add it to your resume.',
+  skills: ['Presentation', 'Documentation'],
+  topics: [
+    first,
+    ['Panel presentation and Q&A', 'Demo your work and answer the panel’s questions'],
+    ['Resume and LinkedIn project entry', 'Write the project up for your profile'],
+    ['Feedback and grading', 'Written feedback and your internship grade'],
+  ],
+  output: 'Final demo to the review panel',
+  whyItMatters: 'Explaining what you built is what interviews ask for.',
+})
+
+/** A phase with its own weeks (programmes that don't follow the five-phase pattern). */
+const stage = (
+  weeks: Weeks,
+  kind: PhaseKind,
+  title: string,
+  outcome: string,
+  skills: string[],
+  topics: [string, string][],
+  project: string,
+  whyItMatters: string,
+): SeedPhase => ({ kind, title, outcome, skills, topics, project, whyItMatters, weeks })
 
 const phase = (
   index: number,
@@ -94,14 +162,14 @@ export const programmes: SeedProgramme[] = [
     headline: 'Learn how AI works. Build apps that use it.',
     tagline: 'Build machine learning models and practical AI apps.',
     overview:
-      'Start with Python, then learn machine learning, deep learning, language AI (NLP) and generative AI. You finish with your own AI app, live online.',
+      'Start with Python and DSA, then learn machine learning, deep learning and generative AI with LangChain and LangGraph agents. You finish by deploying your own AI application with FastAPI, Docker and Azure.',
     subject: 'data-and-ai',
     mentor: 'sandeep-patnaik',
     careerPaths: [
-      'Machine Learning Engineer',
-      'AI Engineer',
+      'AI / ML Engineer',
       'Generative AI Developer',
-      'NLP Engineer',
+      'Python Developer',
+      'MLOps / AI Platform Engineer',
     ],
     labs: [
       {
@@ -112,71 +180,192 @@ export const programmes: SeedProgramme[] = [
       },
     ],
     phases: [
-      phase(
-        0,
+      stage(
+        FIRST_HALF,
         'foundation',
-        'Python, maths & statistics for AI',
-        'Write clean Python and reason about data with the statistics ML depends on.',
-        ['Python', 'Statistics'],
+        'Python programming & DSA foundations',
+        'Write Python from the basics and solve data-structure and algorithm problems.',
+        ['Python', 'DSA'],
         [
-          ['Python for problem solving', 'Functions, data structures and notebooks'],
-          ['Statistics for ML', 'Distributions, probability and hypothesis testing'],
+          [
+            'Python fundamentals',
+            'Variables, data types, conditionals, loops, strings and collections',
+          ],
+          ['Functions and OOP', 'Lambda, recursion, comprehensions, classes and inheritance'],
+          ['Files, exceptions and modules', 'Exception handling, file handling and packages'],
+          [
+            'Data structures and algorithms',
+            'Arrays, searching, sorting, stack, queue, linked list, trees and graphs',
+          ],
+          ['Complexity for interviews', 'Time and space complexity'],
         ],
-        'Exploratory analysis of a real dataset',
-        'Every model decision rests on these basics — and interviews test them first.',
+        'Command-line applications and 50+ solved DSA problems on GitHub',
+        'Every later module is written in Python, and interviews start with DSA.',
       ),
-      phase(
-        1,
+      stage(
+        FIRST_HALF,
         'core',
-        'Machine Learning',
-        'Train, tune and evaluate ML models on real problems.',
-        ['Supervised', 'Unsupervised', 'Evaluation'],
+        'Data, SQL & machine learning foundations',
+        'Query and prepare data, then train, tune and evaluate machine learning models.',
+        ['SQL', 'NumPy', 'Pandas', 'Scikit-learn'],
         [
-          ['Supervised & unsupervised learning', 'Regression, classification and clustering'],
-          ['Evaluating models', 'Metrics, validation and avoiding overfitting'],
+          ['SQL', 'SELECT, joins, GROUP BY, subqueries, window functions and CTEs'],
+          ['NumPy and Pandas', 'Arrays, vectorisation, cleaning, transformation and EDA'],
+          [
+            'Visualisation and statistics',
+            'Matplotlib, Seaborn, statistics and probability for ML',
+          ],
+          [
+            'Supervised learning',
+            'Regression, classification, decision trees, random forest, KNN, SVM and Naive Bayes',
+          ],
+          ['Unsupervised learning', 'K-Means, hierarchical clustering and PCA'],
+          [
+            'Evaluation and tuning',
+            'Confusion matrix, precision, recall, F1, cross-validation and hyperparameter tuning',
+          ],
         ],
-        'Predictive model with a written evaluation',
+        'Predictive ML models on real datasets with a Scikit-learn pipeline',
         'Much of production AI is still classical ML done well.',
       ),
-      phase(
-        2,
+      stage(
+        FIRST_HALF,
         'core',
-        'Deep Learning & NLP',
-        'Build neural networks and apply them to language tasks.',
-        ['Deep Learning', 'NLP'],
+        'Deep learning & neural networks',
+        'Build neural networks for images and text with TensorFlow and Keras.',
+        ['TensorFlow', 'Keras', 'NLP'],
         [
-          ['Neural networks', 'How deep models learn and when to use them'],
-          ['Language tasks', 'Classification, extraction and embeddings'],
+          [
+            'Neural network basics',
+            'Perceptrons, activation and loss functions, propagation and gradient descent',
+          ],
+          ['TensorFlow and Keras', 'Building, training and saving models'],
+          [
+            'Convolutional networks',
+            'CNNs for images and transfer learning with pre-trained models',
+          ],
+          ['Sequence models and NLP', 'RNNs, LSTM, text preprocessing and word embeddings'],
+          ['Optimisation', 'Regularisation, dropout, experiment tracking and reproducibility'],
+          ['Responsible AI', 'Bias and fairness'],
         ],
-        'Text classifier or sentiment analyser',
-        'Language is where many new AI products begin.',
+        'Image classifier and text classifier, trained, evaluated and saved for serving',
+        'Deep learning is the base that generative AI is built on.',
       ),
-      phase(
-        3,
+      stage(
+        SECOND_HALF,
         'specialisation',
-        'Generative AI & LLMs',
-        'Build applications on large language models, from prompting to retrieval.',
-        ['Generative AI', 'LLMs', 'AI apps'],
+        'Generative AI, prompt engineering & LangChain',
+        'Build applications on large language models, from prompting to retrieval (RAG).',
+        ['Generative AI', 'Prompting', 'LangChain', 'RAG'],
         [
-          ['Building with LLMs', 'Prompting, retrieval and tool use'],
-          ['AI application development', 'Turning an LLM into a reliable feature'],
+          ['LLM fundamentals', 'Transformers, tokens and context windows'],
+          [
+            'Prompt engineering',
+            'Zero-shot, few-shot, chain-of-thought, system prompts and structured outputs',
+          ],
+          ['LLM APIs', 'OpenAI-compatible and open-source models'],
+          ['LangChain', 'Chains, prompts, memory and tools'],
+          [
+            'Retrieval-augmented generation',
+            'Embeddings, vector databases, document loaders, chunking and retrievers',
+          ],
+          ['Guardrails', 'Hallucination control, cost management, and fine-tuning versus RAG'],
         ],
-        'Document Q&A assistant',
+        'RAG-powered knowledge assistant over company documents',
         'Teams are adding LLM features to their products — this is that work.',
       ),
-      phase(
-        4,
-        'capstone',
-        'Deployment & capstone',
-        'Ship a model as a working product and present it like a professional.',
-        ['Deployment', 'Implementation'],
+      stage(
+        SECOND_HALF,
+        'specialisation',
+        'AI agents with LangGraph & FastAPI',
+        'Build multi-step AI agents and serve them through a tested API.',
+        ['LangGraph', 'AI agents', 'FastAPI'],
         [
-          ['Model deployment', 'Serving models behind an API'],
-          ['Practical implementation', 'Monitoring, iteration and presenting your work'],
+          ['Agent concepts', 'Planning, tools, memory and reflection'],
+          ['LangGraph', 'Nodes, edges, state, and multi-step and multi-agent workflows'],
+          ['Tool calling', 'Function calling, MCP-style integrations and a human in the loop'],
+          ['Agent evaluation', 'Observability and error handling'],
+          [
+            'FastAPI',
+            'Routing, validation, REST and CRUD endpoints, authentication and Swagger docs',
+          ],
+          ['Serving and testing', 'Models behind an API, async tasks and pytest'],
         ],
-        'Deployed end-to-end AI application',
+        'Agentic AI application served through a FastAPI backend',
+        'An agent behind an API is how AI features reach real users.',
+      ),
+      stage(
+        SECOND_HALF,
+        'capstone',
+        'Deployment, data engineering & capstone',
+        'Ship an end-to-end AI application to the cloud and present it like a professional.',
+        ['Docker', 'Azure', 'GitHub Actions', 'Snowflake', 'PySpark'],
+        [
+          ['Git and GitHub', 'Branching, pull requests and code review'],
+          ['Docker', 'Images, containers, Dockerfile and Compose'],
+          [
+            'CI/CD with GitHub Actions',
+            'Build, test and deploy, with configuration, secrets and logging',
+          ],
+          ['Microsoft Azure', 'Deploying APIs, models and agents'],
+          [
+            'PySpark and Snowflake',
+            'Distributed processing, loading, transformation and ETL pipelines',
+          ],
+          ['MLOps basics', 'Versioning, monitoring and retraining'],
+          [
+            'Capstone and career preparation',
+            'Mentor checkpoints, documentation, resume and mock interviews',
+          ],
+        ],
+        'Capstone: an end-to-end AI/ML solution with FastAPI, Docker and CI/CD, presented to a panel',
         'A deployed project is the strongest proof you can show.',
       ),
+      ...internship([
+        {
+          title: 'Scope & prototype',
+          outcome: 'Choose a use case and get a first retrieval (RAG) prototype working.',
+          skills: ['LLM APIs', 'LangChain', 'Embeddings'],
+          topics: [
+            ['Use case', 'A support assistant, document Q&A or an agent'],
+            ['Prompt design and LLM API setup', 'Get reliable answers from a model'],
+            ['Document ingestion', 'Chunking and embeddings for retrieval'],
+            ['First RAG prototype', 'Built in LangChain'],
+          ],
+          output: 'Working RAG prototype',
+          whyItMatters: 'Teams look at what you have shipped, not only at certificates.',
+        },
+        {
+          title: 'Build agent & API',
+          outcome: 'Turn the prototype into an agent behind a tested API.',
+          skills: ['LangGraph', 'FastAPI', 'Testing'],
+          topics: [
+            ['LangGraph workflow', 'Tools, memory and a human in the loop'],
+            ['FastAPI backend', 'Authentication, tests and Swagger docs'],
+            ['Evaluation set and guardrails', 'Check the answers before users do'],
+            ['GitHub repository and README', 'Documentation starts here'],
+          ],
+          output: 'Agent and API, version 1',
+          whyItMatters: 'You own the whole stack: model, API, container, pipeline and cloud.',
+        },
+        {
+          title: 'Ship',
+          outcome: 'Package the application and run it live on Azure.',
+          skills: ['Docker', 'GitHub Actions', 'Azure'],
+          topics: [
+            ['Dockerfile and image', 'Package the application to run anywhere'],
+            ['GitHub Actions CI/CD', 'Test and deploy on every change'],
+            ['Deployment on Azure', 'A live address you can share'],
+            ['Monitoring, logging and cost control', 'Keep it running within a budget'],
+          ],
+          output: 'Live deployed application',
+          whyItMatters: 'A deployed application shows you can finish what you start.',
+        },
+        presentWeek([
+          'Demo polish and architecture deck',
+          'The diagram you will also draw in interviews',
+        ]),
+      ]),
     ],
   },
   {
@@ -192,10 +381,15 @@ export const programmes: SeedProgramme[] = [
     headline: 'Turn data into answers people can use.',
     tagline: 'Use data to build dashboards, forecasts and better decisions.',
     overview:
-      'Learn Excel, statistics, SQL, Python and Power BI. Then use machine learning to answer real business questions, with a first look at big-data tools like Snowflake and PySpark.',
+      'From Python, statistics and SQL to Power BI dashboards, machine learning, deep learning and generative AI. You finish with big-data tools (Snowflake and PySpark) and a capstone deployed with Docker on Azure.',
     subject: 'data-and-ai',
     mentor: 'rashmi-panda',
-    careerPaths: ['Data Analyst', 'BI Developer', 'Business Analyst', 'Data Scientist'],
+    careerPaths: [
+      'Data Analyst',
+      'Business Intelligence Analyst',
+      'Junior Data Scientist',
+      'Data Engineer',
+    ],
     labs: [
       {
         name: 'SQL & Dashboard Lab',
@@ -204,71 +398,177 @@ export const programmes: SeedProgramme[] = [
       },
     ],
     phases: [
-      phase(
-        0,
+      stage(
+        FIRST_HALF,
         'foundation',
-        'Excel, statistics & Python',
-        'Handle data in Excel and Python, and understand the statistics behind analysis.',
-        ['Excel', 'Statistics', 'Python'],
+        'Python programming & advanced Python',
+        'Write Python from the basics, through object-oriented code, files and modules.',
+        ['Python'],
         [
-          ['Excel for analysis', 'Cleaning, pivots and lookups'],
-          ['Statistics & Python', 'Probability, distributions and pandas basics'],
+          ['Python fundamentals', 'Variables, data types, operators, conditionals and loops'],
+          ['Strings and collections', 'Lists, tuples, sets and dictionaries'],
+          ['Functions', 'Lambda functions, recursion and comprehensions'],
+          [
+            'Object-oriented programming',
+            'Classes, inheritance, polymorphism, encapsulation and abstraction',
+          ],
+          ['Files, exceptions and modules', 'Exception handling, file handling and packages'],
         ],
-        'Cleaned and summarised business dataset',
-        'The everyday toolkit of every analyst.',
+        'Python applications and solved programming problems',
+        'Python is the language of every later module.',
       ),
-      phase(
-        1,
+      stage(
+        FIRST_HALF,
         'core',
-        'SQL & databases',
-        'Query, join and model data stored in relational databases.',
-        ['SQL', 'Databases'],
+        'Statistics, NumPy, Pandas & data analysis',
+        'Understand the statistics behind data and analyse real datasets with NumPy and Pandas.',
+        ['Statistics', 'NumPy', 'Pandas'],
         [
-          ['Querying data', 'Joins, aggregations and window functions'],
-          ['Database concepts', 'Tables, keys and data models'],
+          [
+            'Statistics',
+            'Descriptive and inferential statistics, probability distributions and hypothesis testing',
+          ],
+          ['Correlation', 'Correlation and covariance'],
+          ['NumPy', 'Arrays, indexing, slicing and broadcasting'],
+          ['Pandas', 'Series, DataFrames, cleaning, missing values, duplicates and transformation'],
+          ['Exploratory data analysis', 'Matplotlib and Seaborn visualisation'],
         ],
-        'SQL analysis of a real business database',
-        'SQL is the shared language of data teams.',
+        'Analysis of real-world datasets with written insights',
+        'Good analysis is the base every model stands on.',
       ),
-      phase(
-        2,
+      stage(
+        FIRST_HALF,
         'core',
-        'Visualisation & Power BI',
-        'Design clear charts and interactive dashboards for decision-makers.',
-        ['Visualisation', 'Power BI'],
+        'SQL, Power BI & business intelligence',
+        'Query databases with SQL and turn the results into dashboards people use.',
+        ['SQL', 'Power BI', 'DAX'],
         [
-          ['Visualisation', 'Choosing the right chart for the question'],
-          ['Power BI', 'Data models, DAX basics and interactive reports'],
+          ['SQL', 'SELECT, WHERE, GROUP BY, joins, subqueries, aggregate and window functions'],
+          ['Data modelling', 'Tables, relationships and data models'],
+          ['Power BI', 'Data connections, Power Query and transformation'],
+          ['DAX', 'Calculated columns, measures and time intelligence'],
+          ['Dashboards', 'Interactive dashboards, business reporting and storytelling'],
         ],
-        'Sales performance dashboard',
+        'Professional business intelligence dashboards',
         'Dashboards are how your analysis reaches decision-makers.',
       ),
-      phase(
-        3,
+      stage(
+        SECOND_HALF,
         'specialisation',
-        'ML & AI for analytics',
-        'Use machine learning and AI tools to forecast and find patterns.',
-        ['Forecasting', 'AI analytics'],
+        'Machine learning',
+        'Build, evaluate and tune predictive models.',
+        ['Machine learning', 'Scikit-learn'],
         [
-          ['ML for analytics', 'Forecasting, segmentation and churn'],
-          ['AI-powered analytics', 'Using AI tools to speed up analysis'],
+          [
+            'Foundations',
+            'AI versus ML versus deep learning, preprocessing, feature engineering and train-test split',
+          ],
+          [
+            'Regression and classification',
+            'Linear and logistic regression, decision trees, random forest, KNN, SVM and Naive Bayes',
+          ],
+          [
+            'Unsupervised learning',
+            'K-Means, hierarchical clustering and dimensionality reduction',
+          ],
+          ['Evaluation', 'Confusion matrix, precision, recall, F1 score and cross-validation'],
+          [
+            'Tuning and deployment basics',
+            'Hyperparameter tuning and model deployment fundamentals',
+          ],
         ],
-        'Customer churn or sales forecast model',
+        'Predictive machine learning models',
         'Moves you from describing the past to predicting what comes next.',
       ),
-      phase(
-        4,
-        'capstone',
-        'Big data introduction & capstone',
-        'Get hands-on with cloud data platforms and large-scale processing.',
-        ['Snowflake', 'PySpark'],
+      stage(
+        SECOND_HALF,
+        'specialisation',
+        'Deep learning & AI',
+        'Build neural networks and language models, and understand generative AI.',
+        ['TensorFlow', 'Keras', 'NLP', 'Generative AI'],
         [
-          ['Snowflake (intro)', 'Working with a cloud data warehouse'],
-          ['PySpark (intro)', 'Processing data too big for one machine'],
+          [
+            'Neural networks',
+            'Perceptrons, activation functions, propagation, gradient descent, loss functions and optimisers',
+          ],
+          ['TensorFlow and Keras', 'Implementing neural networks'],
+          ['CNNs and RNNs', 'Convolutional and recurrent networks, and LSTM fundamentals'],
+          ['Natural language processing', 'Text preprocessing and word embeddings'],
+          [
+            'Generative AI',
+            'Large language model fundamentals, AI applications and responsible AI',
+          ],
         ],
-        'End-to-end analytics capstone',
+        'Deep learning and AI-based applications',
+        'Deep learning and generative AI are where new data products begin.',
+      ),
+      stage(
+        SECOND_HALF,
+        'capstone',
+        'Snowflake, PySpark, Docker & Azure deployment',
+        'Work with data at company scale and deploy your capstone to the cloud.',
+        ['Snowflake', 'PySpark', 'Docker', 'Azure'],
+        [
+          ['Big data and data engineering', 'Fundamentals of large-scale data'],
+          ['Snowflake', 'Architecture, databases, schemas, tables, loading and transformation'],
+          [
+            'PySpark',
+            'Spark architecture, RDDs, DataFrames, transformations, actions and data cleaning',
+          ],
+          ['Docker', 'Images, containers and Compose'],
+          ['Microsoft Azure', 'Deploying models and APIs'],
+          [
+            'Capstone and career preparation',
+            'End-to-end project, Git and GitHub, resume and interview preparation',
+          ],
+        ],
+        'Capstone: PySpark ETL to Snowflake to Power BI to an ML or AI model, in Docker on Azure',
         'Shows you can work with data at company scale.',
       ),
+      ...internship([
+        {
+          title: 'EDA & pipeline',
+          outcome:
+            'Frame a real problem, explore the data and build the pipeline that feeds a model.',
+          skills: ['Pandas', 'PySpark', 'Snowflake'],
+          topics: [
+            ['Problem framing', 'Churn, demand or pricing'],
+            ['Exploratory analysis', 'Pandas and statistics'],
+            ['Data pipeline', 'PySpark cleaning and a Snowflake load'],
+            ['Baseline model', 'A first result to improve on'],
+          ],
+          output: 'EDA notebook and data pipeline',
+          whyItMatters: 'The pipeline-to-dashboard flow mirrors a real data-science team.',
+        },
+        {
+          title: 'Model',
+          outcome: 'Engineer features, then train, tune and evaluate a model.',
+          skills: ['Scikit-learn', 'Feature engineering', 'Evaluation'],
+          topics: [
+            ['Feature engineering', 'Turn raw columns into useful signals'],
+            ['Scikit-learn models', 'With cross-validation'],
+            ['Hyperparameter tuning', 'Improve on the baseline'],
+            ['Evaluation report', 'Precision, recall and business impact'],
+          ],
+          output: 'Tuned model with metrics',
+          whyItMatters: 'You explain precision, recall and business impact, as in an interview.',
+        },
+        {
+          title: 'Deploy & visualise',
+          outcome:
+            'Serve the model from a container on Azure and show its predictions on a dashboard.',
+          skills: ['Docker', 'Azure', 'Power BI'],
+          topics: [
+            ['Model API in Docker', 'Serve predictions from a container'],
+            ['Deployment on Azure', 'Run it live'],
+            ['Power BI dashboard', 'Built on the model’s predictions'],
+            ['Documentation on GitHub', 'So someone else can run it'],
+          ],
+          output: 'Deployed model and dashboard',
+          whyItMatters: 'A model in a notebook is a course project; a deployed one is a job skill.',
+        },
+        presentWeek(['Insights and business story', 'What the numbers mean for the business']),
+      ]),
     ],
   },
   {
@@ -279,7 +579,7 @@ export const programmes: SeedProgramme[] = [
     title: 'Full Stack Development with AI',
     shortName: 'Full Stack',
     fullName: 'Full Stack Development with AI Career Accelerator',
-    tone: 'coral',
+    tone: 'indigo',
     art: 'code',
     finderGoalTitle: 'Build apps',
     finderGoalLine: 'Websites and apps people use',
@@ -467,6 +767,135 @@ export const programmes: SeedProgramme[] = [
       ),
     ],
   },
+  {
+    slug: 'data-analyst',
+    code: 'DA',
+    title: 'Data Analyst with AI',
+    shortName: 'Data Analyst with AI',
+    fullName: 'Data Analyst with AI Professional Program',
+    tone: 'coral',
+    art: 'chart',
+    finderGoalTitle: 'Analyse data',
+    finderGoalLine: 'Reports, dashboards and business answers',
+    headline: 'Find the answers hiding in data.',
+    tagline: 'Analyse data, build dashboards and explain what the numbers mean.',
+    overview:
+      'A three-month course (144 hours) in the tools analysts use every day: Python with NumPy and Pandas, Excel, Power BI, Tableau, SQL and statistics. Every module ends in a project on real data.',
+    subject: 'data-and-ai',
+    mentor: 'rashmi-panda',
+    careerPaths: ['Data Analyst', 'MIS / Reporting Analyst', 'BI Analyst'],
+    labs: [
+      {
+        name: 'Dashboard Lab',
+        summary: 'Take a raw business dataset and turn it into a dashboard a manager can act on.',
+        tags: ['Excel', 'Power BI', 'Tableau', 'SQL'],
+      },
+    ],
+    phases: [
+      stage(
+        { intermediate: 3 },
+        'foundation',
+        'Python, NumPy & Pandas',
+        'Write Python and use NumPy and Pandas to load, clean and analyse data.',
+        ['Python', 'NumPy', 'Pandas'],
+        [
+          ['Python', 'Data types, control flow, functions, data structures, classes and files'],
+          ['NumPy', 'Arrays, indexing, reshaping, vectorised and statistical operations'],
+          ['Pandas', 'DataFrames, cleaning, group-by, merges and time series'],
+        ],
+        'Data cleaning and analysis workflow in Python',
+        'Python is how analysts handle data too large or too messy for a spreadsheet.',
+      ),
+      stage(
+        { intermediate: 3 },
+        'core',
+        'Excel & Power BI',
+        'Analyse data in Excel and build interactive business dashboards in Power BI.',
+        ['Excel', 'Power BI', 'DAX'],
+        [
+          ['Excel', 'Formulas, lookups, pivot tables, charts, what-if analysis and validation'],
+          ['Power BI', 'Power Query, data models and relationships, DAX and report design'],
+          ['Publishing', 'Sharing reports and dashboard best practice'],
+        ],
+        'End-to-end business dashboard in Power BI',
+        'Dashboards are how your analysis reaches the people who decide.',
+      ),
+      stage(
+        { intermediate: 3 },
+        'core',
+        'Tableau & SQL',
+        'Tell a story with Tableau and pull the data you need with SQL.',
+        ['Tableau', 'SQL'],
+        [
+          ['Tableau', 'Charts, calculated fields, filters, parameters, dashboards and stories'],
+          ['SQL queries', 'SELECT, WHERE, GROUP BY, joins and aggregate functions'],
+          ['SQL for analysis', 'Subqueries, CTEs, views and indexes'],
+        ],
+        'Interactive Tableau story on data extracted with SQL',
+        'SQL is the shared language of data teams.',
+      ),
+      stage(
+        { intermediate: 3 },
+        'capstone',
+        'Statistics & case studies',
+        'Use statistics to test what the data says, and bring every tool together on a case study.',
+        ['Statistics', 'Hypothesis testing'],
+        [
+          ['Descriptive statistics', 'Mean, median, mode, variance and standard deviation'],
+          ['Probability and sampling', 'Distributions and the central limit theorem'],
+          [
+            'Testing and relationships',
+            'Z-test, t-test, ANOVA, chi-square, correlation and regression',
+          ],
+        ],
+        'Statistical analysis and hypothesis testing on real-world data',
+        'Statistics is what separates a finding from a coincidence.',
+      ),
+      ...internship([
+        {
+          title: 'Scope & data',
+          outcome:
+            'Understand the business brief and the data, and agree the KPIs with your mentor.',
+          skills: ['Excel', 'Pandas', 'SQL'],
+          topics: [
+            ['Business brief', 'A sales, HR or finance dataset'],
+            ['Data audit', 'In Excel and Pandas'],
+            ['SQL extraction and joins', 'Pull the tables you need'],
+            ['KPI definitions', 'Agreed with the mentor, as a business team would'],
+          ],
+          output: 'Data dictionary and KPI sheet',
+          whyItMatters: 'You prove you can use the tools on messy, real data.',
+        },
+        {
+          title: 'Clean & model',
+          outcome: 'Clean the data, model it and build the first dashboard.',
+          skills: ['Data cleaning', 'Power BI', 'DAX'],
+          topics: [
+            ['Cleaning', 'Missing values and duplicates'],
+            ['Data model and relationships', 'How the tables fit together'],
+            ['Power BI measures', 'The data model and DAX'],
+            ['First dashboard draft', 'Reviewed by the mentor'],
+          ],
+          output: 'Power BI dashboard, version 1',
+          whyItMatters: 'Analyst interviews ask for a dashboard you built; this is that dashboard.',
+        },
+        {
+          title: 'Analyse & visualise',
+          outcome: 'Find the trends and turn them into a story and recommendations.',
+          skills: ['Statistics', 'Tableau', 'Excel'],
+          topics: [
+            ['Statistical analysis and trends', 'What changed, and why'],
+            ['Tableau story', 'For stakeholders'],
+            ['Insights write-up', 'With recommendations'],
+            ['Excel summary', 'A working file for business users'],
+          ],
+          output: 'Tableau story and insights deck',
+          whyItMatters: 'You learn to turn numbers into recommendations a manager will act on.',
+        },
+        presentWeek(['Final dashboards and README', 'Polish and document the work']),
+      ]),
+    ],
+  },
 ]
 
 /** The same questions on every programme page (answers never promise jobs). */
@@ -474,7 +903,7 @@ export const programmeFaqs: { question: string; answer: string }[] = [
   {
     question: 'Which level should I choose?',
     answer:
-      'Beginner if you’re new to the field, Intermediate if you have the basics, Advanced if you already work in it. An advisor can help you decide.',
+      'The Internship is one month on a live project, for people who already know the basic tools. Intermediate is three months and starts from the basics. Advanced is the full six months, from the basics to a deployed final project. An advisor can help you decide.',
   },
   {
     question: 'How much time do I need each week?',
@@ -489,7 +918,7 @@ export const programmeFaqs: { question: string; answer: string }[] = [
   {
     question: 'Are internships included?',
     answer:
-      'Internship opportunities are shared where available, and they aren’t guaranteed. Your advisor can tell you what’s open for your batch.',
+      'Where a programme shows an Internship level, that is our own one-month training internship: one live project in weekly sprints, with a mentor review every Friday and a presentation to a review panel. It does not guarantee a job.',
   },
   {
     question: 'What happens after I apply?',
@@ -503,10 +932,10 @@ export const programmeFaqs: { question: string; answer: string }[] = [
   },
 ]
 
-/** Fee per level, in rupees. */
+/** Sample fee per level, in rupees: the one-month internship, the three-month and the six-month course. */
 export const LEVEL_FEES: Record<Level, number> = {
-  beginner: 34999,
-  intermediate: 49999,
+  beginner: 4999,
+  intermediate: 34999,
   advanced: 64999,
 }
 
@@ -963,8 +1392,8 @@ export type SampleUnit = {
  */
 export const SAMPLE_BOARD = {
   programme: 'ai-and-machine-learning',
-  batchCode: 'AIML-INT-WKE-0',
-  level: 'intermediate',
+  batchCode: 'AIML-ADV-WKE-0',
+  level: 'advanced',
   batchType: 'weekend',
   /** The batch starts on the Saturday on or before this many days ago. */
   startedDaysAgo: 63,

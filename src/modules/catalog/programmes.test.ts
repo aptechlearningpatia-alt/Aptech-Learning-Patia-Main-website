@@ -8,7 +8,9 @@ import {
   courseBatchesHref,
   courseHref,
   enrolPath,
+  fromBasicsLevel,
   instalmentPreview,
+  isCoursePhase,
   isProgramme,
   levelRoute,
   levelWeeks,
@@ -22,28 +24,45 @@ const phases = programmes[0]!.phases
 
 describe('programme levels', () => {
   it('adds up the weeks of the phases at each level', () => {
-    expect(levelWeeks(phases, 'beginner')).toBe(24)
-    expect(levelWeeks(phases, 'intermediate')).toBe(16)
-    expect(levelWeeks(phases, 'advanced')).toBe(12)
+    // Internship: one month. Intermediate: three months. Advanced: six months.
+    expect(levelWeeks(phases, 'beginner')).toBe(4)
+    expect(levelWeeks(phases, 'intermediate')).toBe(12)
+    expect(levelWeeks(phases, 'advanced')).toBe(24)
   })
 
   it('starts each level at the right phase, in teaching order', () => {
-    expect(levelRoute(phases, 'beginner').map((p) => p.kind)).toEqual([
+    expect(levelRoute(phases, 'advanced').map((p) => p.kind)).toEqual([
       'foundation',
       'core',
       'core',
       'specialisation',
+      'specialisation',
       'capstone',
     ])
-    expect(levelRoute(phases, 'intermediate').map((p) => p.title)[0]).toBe('Machine Learning')
-    expect(levelRoute(phases, 'advanced').map((p) => p.levelWeeks)).toEqual([4, 4, 4])
+    // Intermediate is the first three months of the same syllabus.
+    expect(levelRoute(phases, 'intermediate').map((p) => p.title)).toEqual(
+      levelRoute(phases, 'advanced')
+        .slice(0, 3)
+        .map((p) => p.title),
+    )
+    expect(levelRoute(phases, 'beginner').map((p) => p.title)).toEqual([
+      'Internship week 1: Scope & prototype',
+      'Internship week 2: Build agent & API',
+      'Internship week 3: Ship',
+      'Internship week 4: Present',
+    ])
+    // The internship's weeks are not phases of the course itself.
+    expect(phases.filter((p) => isCoursePhase(offeredLevels([p])))).toHaveLength(6)
+    expect(fromBasicsLevel(offeredLevels(phases))).toBe('advanced')
+    expect(fromBasicsLevel(['beginner', 'intermediate'])).toBe('intermediate')
+    expect(fromBasicsLevel(['beginner'])).toBeNull()
   })
 
   it('offers only the levels that have phases', () => {
     expect(offeredLevels(phases)).toEqual(['beginner', 'intermediate', 'advanced'])
-    const twoLevels = phases.map((p) => ({ ...p, weeks: { beginner: p.weeks.beginner } }))
-    expect(offeredLevels(twoLevels)).toEqual(['beginner'])
-    expect(levelWeeks(twoLevels, 'advanced')).toBe(0)
+    const oneLevel = phases.map((p) => ({ ...p, weeks: { beginner: p.weeks.beginner } }))
+    expect(offeredLevels(oneLevel)).toEqual(['beginner'])
+    expect(levelWeeks(oneLevel, 'advanced')).toBe(0)
     expect(offeredLevels(null)).toEqual([])
   })
 

@@ -89,7 +89,7 @@ test.describe.serial('core journey', () => {
     const deskContext = await browser.newContext()
     const desk = await deskContext.newPage()
     await adminSignIn(desk, staff)
-    await desk.goto('/admin/collections/batches')
+    await desk.goto('/admin/collections/batches?search=CHK-A')
     await desk.getByRole('link', { name: 'CHK-A' }).first().click()
     const enrol = desk.getByRole('group', { name: 'Enroll a learner who paid offline' })
     await enrol.getByLabel('Learner’s email').fill(learner)

@@ -29,6 +29,7 @@ import {
   type ProgrammeSummary,
   toProgrammeDetail,
   toProgrammeSummary,
+  withArtVariants,
 } from './programmes'
 import { type BatchTiming, batchTimings } from './timings'
 import type { BatchView, EnrolBatch } from './views'
@@ -144,10 +145,12 @@ const fetchProgrammes = cachedQuery(
       },
       ...PUBLIC,
     })
-    return docs
-      .filter((course) => isProgramme(course) && course.slug)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || byName.compare(a.title, b.title))
-      .map(toProgrammeSummary)
+    return withArtVariants(
+      docs
+        .filter((course) => isProgramme(course) && course.slug)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || byName.compare(a.title, b.title))
+        .map(toProgrammeSummary),
+    )
   },
 )
 

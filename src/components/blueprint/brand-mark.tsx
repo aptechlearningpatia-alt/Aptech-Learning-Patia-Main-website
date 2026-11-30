@@ -1,28 +1,23 @@
+import Image from 'next/image'
+
 import { cn } from '@/lib/utils'
 
-/** The mark's geometry (a 32-unit square), shared with generated images. */
-export const BRAND_MARK = {
-  start: { cx: 7, cy: 25, r: 4 },
-  route: 'M7 25 C 7 12, 25 20, 25 7',
-  goal: { cx: 25, cy: 7, r: 4 },
-} as const
+import logo from './aptech-learning.png'
 
 /**
- * The brand mark: a route from a starting dot to a goal ring, in yellow. It
- * sits on black bands; the colour comes from `currentColor`.
+ * The Aptech Learning logo: the black badge with the name and the paw. It
+ * carries the name itself, so `label` is its text for screen readers (pass
+ * the institute's name; leave it out where the name is already read out
+ * beside it). Size it by height (`h-*`); the width follows.
  */
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ className, label = '' }: { className?: string; label?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 32 32" className={cn('size-8 shrink-0 text-yellow', className)}>
-      <circle {...BRAND_MARK.start} fill="currentColor" />
-      <path
-        d={BRAND_MARK.route}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
-      <circle {...BRAND_MARK.goal} fill="none" stroke="currentColor" strokeWidth={3} />
-    </svg>
+    <Image
+      src={logo}
+      alt={label}
+      // Small artwork served as it is: nothing for the image optimiser to gain.
+      unoptimized
+      className={cn('h-12 w-auto shrink-0 lg:h-14', className)}
+    />
   )
 }

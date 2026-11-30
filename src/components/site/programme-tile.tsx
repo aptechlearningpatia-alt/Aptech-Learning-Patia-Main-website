@@ -32,11 +32,8 @@ export async function ProgrammeTile({
       data-tone={p.tone}
       className="flex w-full flex-col gap-3.5 rounded-2xl border border-rule bg-paper-raised p-[1.625rem] transition-[translate,box-shadow] duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1.5"
     >
-      <div
-        aria-hidden
-        className="flex h-[5.75rem] items-center justify-center rounded-[1.125rem] bg-black"
-      >
-        <ProgrammeArt art={p.art} className="h-[4.375rem] w-[8.125rem] text-tone" />
+      <div aria-hidden className="aspect-[16/7] overflow-hidden rounded-[1.125rem]">
+        <ProgrammeArt art={p.art} tone={p.tone} variant={p.artVariant} className="size-full" />
       </div>
       {p.levels.length > 0 && (
         <p className="annot text-ink-soft">

@@ -33,12 +33,12 @@ test.describe('home page', () => {
     await updateSiteSettings({ homeProgrammes: [] })
   })
 
-  test('shows the first three published courses, or the ones staff chose, in their order', async ({
+  test('shows the first four published courses, or the ones staff chose, in their order', async ({
     page,
   }) => {
     const cards = page.getByRole('main').getByRole('list').first().getByRole('listitem')
     await page.goto('/')
-    await expect(cards).toHaveCount(3)
+    await expect(cards).toHaveCount(4)
     await expect(cards.first().getByRole('link').first()).toHaveAttribute(
       'href',
       programmeHref(ai.slug),
@@ -50,7 +50,7 @@ test.describe('home page', () => {
     })
     await page.goto('/')
     await expect(cards).toHaveCount(2)
-    await expect(page.getByRole('link', { name: 'See all 3 courses' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'See all 4 courses' })).toBeVisible()
     await expect(cards.nth(0).getByRole('link').first()).toHaveAttribute(
       'href',
       programmeHref(cloud.slug),
@@ -75,7 +75,7 @@ test.describe('home page', () => {
     await expect(page.getByRole('link', { name: cloud.title })).toHaveCount(0)
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Explore the course' }),
-    ).toHaveCount(2)
+    ).toHaveCount(3)
     await updateCourse(ai.slug, { title: ai.title })
     await updateCourse(cloud.slug, { _status: 'published' })
   })
@@ -128,7 +128,7 @@ test.describe('home page', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'How it works' })).toHaveCount(0)
     const faq = page.getByRole('region', { name: 'Questions' })
     await faq.getByText('How long are the levels?').click()
-    await expect(faq).toContainText(/In weeks: Beginner \d+ weeks/)
+    await expect(faq).toContainText(/In weeks: Internship \d+ weeks/)
     await setPageContent({})
   })
 

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { CSSProperties, ReactNode } from 'react'
 
-import { BrandMark } from '@/components/blueprint/brand-mark'
+import { BrandLogo } from '@/components/site/brand-logo'
 import { BrandStatement } from '@/components/blueprint/brand-statement'
 import { getSiteSettings } from '@/modules/catalog/queries'
 
@@ -34,8 +34,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
             href="/"
             className="flex items-center gap-2.5 font-display text-[1.4375rem] leading-none font-bold tracking-[-0.02em]"
           >
-            <BrandMark />
-            {settings.instituteName}
+            <BrandLogo logo={settings.logo} name={settings.instituteName} />
           </Link>
           <ThemeToggle toDark={tn('toDark')} toLight={tn('toLight')} className="text-yellow" />
         </div>

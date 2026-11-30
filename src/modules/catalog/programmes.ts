@@ -37,7 +37,8 @@ export const INSTALMENT_COUNT = 3
 
 /** Admin labels for the option lists above (public pages use the message catalog). */
 export const LEVEL_LABELS: Record<Level, string> = {
-  beginner: 'Beginner',
+  // Stored as `beginner`; shown as the one-month Internship.
+  beginner: 'Internship',
   intermediate: 'Intermediate',
   advanced: 'Advanced',
 }
@@ -72,6 +73,32 @@ export function levelWeeks(phases: readonly PhaseWeeks[] | null | undefined, lev
 /** The levels a programme offers (at least one phase), in order. */
 export function offeredLevels(phases: readonly PhaseWeeks[] | null | undefined): Level[] {
   return LEVELS.filter((level) => levelWeeks(phases, level) > 0)
+}
+
+/** The level the one-month internship is stored as (the shortest of the three). */
+export const INTERNSHIP_LEVEL: Level = 'beginner'
+
+/**
+ * The level of a programme that starts from the basics, for someone with no
+ * experience: the full course when it is offered, else the shorter one. The
+ * internship expects the basic tools, so it is never the answer.
+ */
+export function fromBasicsLevel(levels: readonly Level[]): Level | null {
+  return [...levels].reverse().find((level) => level !== INTERNSHIP_LEVEL) ?? null
+}
+
+/**
+ * Whether a phase belongs to the course itself. A phase that runs only at the
+ * Internship level is a week of the internship project, so it is left out
+ * where a page counts or lists the course's own phases.
+ */
+export function isCoursePhase(levels: readonly Level[]): boolean {
+  return levels.length === 0 || levels.some((level) => level !== INTERNSHIP_LEVEL)
+}
+
+/** The levels a phase as the programme page holds it (weeks per level) is part of. */
+export function phaseLevels(weeks: Record<Level, number>): Level[] {
+  return LEVELS.filter((level) => weeks[level] > 0)
 }
 
 /** Whether a course is set up as a programme (it has phases). */
@@ -240,6 +267,8 @@ export type ProgrammeSummary = {
   tagline: string | null
   tone: SubjectTone
   art: ProgrammeArt
+  /** How many programmes before this one share its illustration: picks a different drawing for each. */
+  artVariant?: number
   /** The programme finder's answer for it: its slug (D142). */
   goal: FinderGoal
   /** That answer's words: "Work with AI", else the short name. */
@@ -258,12 +287,12 @@ export type ProgrammeSummary = {
 }
 
 /** How many courses the home page leads with (D130). */
-export const HOME_PROGRAMME_COUNT = 3
+export const HOME_PROGRAMME_COUNT = 4
 
 /**
  * The home page's courses (D130): the ones staff chose in Site settings, in
  * their order, skipping any that is no longer a published programme; with
- * none chosen, the first three published programmes.
+ * none chosen, the first four published programmes.
  */
 export function homeProgrammes<P extends { id: number }>(
   programmes: readonly P[],
@@ -276,6 +305,18 @@ export function homeProgrammes<P extends { id: number }>(
 
 const items = (list: readonly { item: string }[] | null | undefined) =>
   (list ?? []).map((entry) => entry.item.trim()).filter(Boolean)
+
+/** Numbers programmes that share an illustration (0, 1, …) so their cards don't look the same. */
+export function withArtVariants<P extends { art: ProgrammeArt }>(
+  programmes: readonly P[],
+): (P & { artVariant: number })[] {
+  const seen = new Map<ProgrammeArt, number>()
+  return programmes.map((programme) => {
+    const artVariant = seen.get(programme.art) ?? 0
+    seen.set(programme.art, artVariant + 1)
+    return { ...programme, artVariant }
+  })
+}
 
 /**
  * A published course as a programme summary. `index` is its position in

@@ -65,7 +65,7 @@ test.describe.serial('offline payments and refunds', () => {
     await adminSignIn(desk)
 
     // Enrol in 3 instalments; the bank transfer recorded now is the first, with its proof.
-    await desk.goto('/admin/collections/batches')
+    await desk.goto('/admin/collections/batches?search=CHK-A')
     await desk.getByRole('link', { name: 'CHK-A' }).first().click()
     const enrol = desk.getByRole('group', { name: 'Enroll a learner who paid offline' })
     await enrol.getByLabel('Learner’s email').fill(learner)

@@ -45,8 +45,7 @@ export async function IdCardPanel({
       >
         <div className="flex items-center justify-between gap-3">
           <p className="flex min-w-0 items-center gap-2 font-display text-[1.1875rem] leading-none font-bold tracking-[-0.02em]">
-            <BrandMark className="size-[1.625rem]" />
-            {brand}
+            <BrandMark label={brand} className="h-11 lg:h-11" />
           </p>
           <h2
             id="id-card-title"

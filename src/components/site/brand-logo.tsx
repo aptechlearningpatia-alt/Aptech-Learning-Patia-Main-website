@@ -5,19 +5,26 @@ import { imageRef } from '@/lib/media'
 import type { Media } from '@/payload-types'
 
 /**
- * The logo before the institute's name: the image uploaded in Site settings
- * (D141), else the built-in mark. Decorative, as the name always follows it.
+ * The institute's logo, which carries its name: the image uploaded in Site
+ * settings (D141), else the built-in logo. `name` is its text for screen
+ * readers.
  */
-export function BrandLogo({ logo }: { logo: number | Media | null | undefined }) {
+export function BrandLogo({
+  logo,
+  name,
+}: {
+  logo: number | Media | null | undefined
+  name: string
+}) {
   const image = imageRef(logo)
-  if (!image) return <BrandMark />
+  if (!image) return <BrandMark label={name} />
   return (
     <Image
       src={image.url}
-      alt=""
-      width={32}
-      height={32}
-      className="size-8 shrink-0 rounded-md object-contain"
+      alt={name}
+      width={image.width ?? 360}
+      height={image.height ?? 140}
+      className="h-12 w-auto shrink-0 object-contain lg:h-14"
     />
   )
 }

@@ -4,7 +4,7 @@ import type { Payload } from 'payload'
 
 import type { SupportMessage, SupportRequest, User } from '@/payload-types'
 
-/** One of the learner's enrolments, as the help pages name it ("AI & ML (AIML-INT-WKE-0), LH-2026-000004"). */
+/** One of the learner's enrolments, as the help pages name it ("AI & ML (AIML-BEG-WKE-0), LH-2026-000004"). */
 export type EnrolmentChoice = { value: string; label: string; status: string }
 
 /**

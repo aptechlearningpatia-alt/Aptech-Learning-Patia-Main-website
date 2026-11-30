@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
-import { BrandMark } from '@/components/blueprint/brand-mark'
+import { BrandLogo } from '@/components/site/brand-logo'
 import { contactLinks } from '@/components/site/contact-links'
 import { ThemeToggle } from '@/components/site/theme-toggle'
 import { getSiteSettings } from '@/modules/catalog/queries'
@@ -33,8 +33,7 @@ export async function EnrolHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 font-display text-[1.3125rem] leading-none font-bold tracking-[-0.02em]"
         >
-          <BrandMark className="size-[1.875rem]" />
-          {settings.instituteName}
+          <BrandLogo logo={settings.logo} name={settings.instituteName} />
         </Link>
         <span className="annot text-ink-soft max-sm:hidden">{t('crumb')}</span>
         <span className="ml-auto flex items-center gap-3">

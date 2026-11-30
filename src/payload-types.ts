@@ -3751,11 +3751,11 @@ export interface SiteSetting {
   instituteName: string;
   tagline?: string | null;
   /**
-   * Shown before the name in the header and footer. A square image works best. Empty: the built-in mark.
+   * The logo with the name in it, for the header, footer and sign-in pages. A wide image on a transparent or black background works best (about 360 × 140). Empty: the built-in Aptech Learning logo.
    */
   logo?: (number | null) | Media;
   /**
-   * Up to three published programmes, in the order the home page shows them. Leave empty to show the first three published programmes.
+   * Up to four published programmes, in the order the home page shows them. Leave empty to show the first four published programmes.
    */
   homeProgrammes?: (number | Course)[] | null;
   contactEmail?: string | null;

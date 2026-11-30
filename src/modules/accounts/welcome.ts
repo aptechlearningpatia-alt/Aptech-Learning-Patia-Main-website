@@ -9,7 +9,7 @@ export function welcomePath(next = ''): string {
   return next ? `/welcome?next=${encodeURIComponent(next)}` : '/welcome'
 }
 
-/** The first word of a person's name, for greetings ("Welcome to LearnHub, Asha."); '' when there is none. */
+/** The first word of a person's name, for greetings ("Welcome to Aptech Learning, Asha."); '' when there is none. */
 export function firstName(fullName: string | null | undefined): string {
   return (fullName ?? '').trim().split(/\s+/)[0] ?? ''
 }

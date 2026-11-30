@@ -99,7 +99,7 @@ test.describe('SEO, installability and analytics', () => {
       'href',
       new RegExp(`${path}$`),
     )
-    await expect(page).toHaveTitle(`${ai.fullName} | LearnHub`)
+    await expect(page).toHaveTitle(`${ai.fullName} | Aptech Learning`)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', ai.overview)
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', ai.fullName)
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
@@ -122,9 +122,9 @@ test.describe('SEO, installability and analytics', () => {
       alternateName: ai.title,
       description: ai.overview,
       url: expect.stringMatching(/^https?:\/\/[^/]+\/programmes\/ai-and-machine-learning$/),
-      provider: { '@type': 'Organization', name: 'LearnHub' },
+      provider: { '@type': 'Organization', name: 'Aptech Learning' },
       inLanguage: 'en',
-      educationalLevel: ['Beginner', 'Intermediate', 'Advanced'],
+      educationalLevel: ['Internship', 'Intermediate', 'Advanced'],
     })
     expect(ld.syllabusSections.map((s: { name: string }) => s.name)).toEqual(
       ai.phases.map((p) => p.title),

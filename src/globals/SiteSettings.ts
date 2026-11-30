@@ -1,5 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
+import { HOME_PROGRAMME_COUNT } from '@/modules/catalog/programmes'
+
 import { isAdmin, isPublic } from '@/access'
 import { hasRole } from '@/access/roles'
 import { invalidateGlobalOnChange } from '@/lib/cache'
@@ -41,7 +43,7 @@ export const SiteSettings: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'instituteName', type: 'text', required: true, defaultValue: 'LearnHub' },
+        { name: 'instituteName', type: 'text', required: true, defaultValue: 'Aptech Learning' },
         { name: 'tagline', type: 'text', maxLength: 160 },
       ],
     },
@@ -51,7 +53,7 @@ export const SiteSettings: GlobalConfig = {
       relationTo: 'media',
       admin: {
         description:
-          'Shown before the name in the header and footer. A square image works best. Empty: the built-in mark.',
+          'The logo with the name in it, for the header, footer and sign-in pages. A wide image on a transparent or black background works best (about 360 × 140). Empty: the built-in Aptech Learning logo.',
       },
     },
     {
@@ -60,12 +62,12 @@ export const SiteSettings: GlobalConfig = {
       type: 'relationship',
       relationTo: 'courses',
       hasMany: true,
-      maxRows: 3,
+      maxRows: HOME_PROGRAMME_COUNT,
       maxDepth: 0,
       label: 'Home page courses',
       admin: {
         description:
-          'Up to three published programmes, in the order the home page shows them. Leave empty to show the first three published programmes.',
+          'Up to four published programmes, in the order the home page shows them. Leave empty to show the first four published programmes.',
       },
     },
     {

@@ -115,7 +115,7 @@
   },
   "labels": {
     "level": {
-      "beginner": "Beginner",
+      "beginner": "Internship",
       "beginner_to_intermediate": "Beginner to intermediate",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
@@ -178,7 +178,7 @@
     "programmes": {
       "label": "Pick a skill",
       "title": "{count, plural, =1 {One career. One clear path.} =2 {Two careers. One clear path each.} =3 {Three careers. One clear path each.} =4 {Four careers. One clear path each.} other {# careers. One clear path each.}}",
-      "lede": "{levels, select, all {Every programme has three levels: Beginner, Intermediate and Advanced. Start where you are.} other {Each programme shows the levels it offers. Start where you are.}}",
+      "lede": "{levels, select, all {Every programme has three levels: Internship (1 month), Intermediate (3 months) and Advanced (6 months). Pick the one that fits you.} other {Each programme shows the levels it offers. Start where you are.}}",
       "view": "View programme<hidden> — {name}</hidden>",
       "map": "Career map<hidden> for {name}</hidden>"
     },
@@ -195,9 +195,9 @@
       "tabsLabel": "Career",
       "levelsLabel": "Levels",
       "climb": {
-        "beginner": "No prior experience",
-        "intermediate": "Some experience",
-        "advanced": "Working in the field",
+        "beginner": "Know the basic tools",
+        "intermediate": "No experience needed",
+        "advanced": "No experience needed",
         "portfolio": "Portfolio",
         "portfolioWho": "Capstone + interview prep"
       },
@@ -289,8 +289,8 @@
       },
       "levels": {
         "q": "What are the learning levels?",
-        "a": "Beginner ({beginner}) starts from the basics. Intermediate ({intermediate}) skips them. Advanced ({advanced}) goes deep on one specialisation and a final project.",
-        "aGeneric": "Beginner starts from the basics. Intermediate skips them. Advanced goes deep on one specialisation and a final project."
+        "a": "Internship ({beginner}) is one live project with a mentor review every week. Intermediate ({intermediate}) covers the first half of the course, from the basics. Advanced ({advanced}) is the full course, through to a deployed final project.",
+        "aGeneric": "Internship is one month on a live project with a mentor review every week. Intermediate is three months, from the basics. Advanced is the full six months, through to a deployed final project."
       },
       "working": {
         "q": "Can I study while working full-time?",
@@ -326,9 +326,9 @@
         "greetingDemo": "I answer from our programme information. For anything I can’t answer, I’ll connect you with our team.",
         "whichProgramme": "It depends on the work you enjoy:",
         "whichProgrammeItem": "{name}: {tagline}",
-        "beginnersAll": "Yes. Every programme has a Beginner level that starts from the basics, so you don’t need any experience.",
-        "beginnersSome": "Yes. {names} {count, plural, one {has} other {have}} a Beginner level that starts from the basics.",
-        "beginnersNone": "Our programmes start at Intermediate for now. An advisor can suggest where to begin.",
+        "beginnersAll": "Yes. Every programme’s Intermediate and Advanced courses start from the basics, so you don’t need any experience.",
+        "beginnersSome": "Yes. {names} {count, plural, one {has} other {have}} a course that starts from the basics.",
+        "beginnersNone": "Our programmes expect some experience right now. An advisor can suggest where to begin.",
         "build": "In {programme}, you build one project in every phase, and a mentor reviews each one:",
         "duration": "It depends on your level:",
         "durationItem": "{level} — {weeks}",
@@ -465,8 +465,8 @@
     "topics": {
       "greeting": "Hi! Ask me about our programmes, fees, career help or how to enrol.",
       "whichProgramme": "It depends on the work you enjoy. The programme finder asks four quick questions and suggests a programme, level and batch. You can also compare all programmes.",
-      "beginners": "Yes. Programmes with a Beginner level start from the basics, so you don’t need any experience. Each programme page shows its levels.",
-      "levels": "Beginner starts from the basics. Intermediate skips them. Advanced goes deep on one specialisation and a final project.",
+      "beginners": "Yes. The Intermediate and Advanced courses start from the basics, so you don’t need any experience. Each programme page shows its levels.",
+      "levels": "Internship is one month on a live project with a mentor review every week. Intermediate is three months, from the basics. Advanced is the full six months, through to a deployed final project.",
       "learn": "Each programme is split into phases. Every phase teaches a set of skills and ends with a project. Open a programme to see its full curriculum.",
       "skills": "Each programme page lists the tools you’ll use in every phase, such as Python, SQL, React or cloud tools, depending on the programme.",
       "build": "You build one project in every phase, and a mentor reviews each one. Together they become your portfolio.",
@@ -522,14 +522,14 @@
       "length": "{weeks, plural, one {# week} other {# weeks}} · {phases, plural, one {# phase} other {# phases}}",
       "show": "Show this level",
       "who": {
-        "beginner": "No prior experience. Start from the foundations.",
-        "intermediate": "Some experience. Skip the foundation phase.",
-        "advanced": "Working in the field. Go deep on specialisation and capstone."
+        "beginner": "You know the basic tools. Build one real project in four weeks.",
+        "intermediate": "No prior experience. The first three months, from the foundations.",
+        "advanced": "No prior experience. The full six months, through to the capstone."
       },
       "pre": {
-        "beginner": "Basic computer skills. No coding needed.",
-        "intermediate": "Comfortable with the phase 1 topics — an advisor can check.",
-        "advanced": "Hands-on work experience in this area."
+        "beginner": "Basic familiarity with the tools used — a short check before you start.",
+        "intermediate": "Basic computer skills. No coding needed.",
+        "advanced": "Basic computer skills. No coding needed."
       }
     },
     "curriculum": {
@@ -537,6 +537,7 @@
       "label": "Your roadmap",
       "lede": "{level} route: {count, plural, one {# phase} other {# phases}} over {weeks} weeks. Scroll to follow the road.",
       "weeksRange": "Weeks {from}–{to}",
+      "weekOne": "Week {week}",
       "learn": "What you’ll learn",
       "build": "You’ll build",
       "finishTitle": "Job-ready",
@@ -621,7 +622,7 @@
       "questions": {
         "beginners": "Is this suitable for beginners?",
         "learn": "What will I learn in this programme?",
-        "levels": "Beginner or intermediate: what’s the difference?",
+        "levels": "Internship, Intermediate or Advanced: what’s the difference?",
         "build": "What projects will I build?",
         "skills": "Which tools and technologies will I use?",
         "duration": "How long does it take?"
@@ -629,7 +630,7 @@
       "answers": {
         "greeting": "Hi! Ask me anything about {programme}: levels, what you’ll learn, projects, fees or career help.",
         "greetingDemo": "I answer from this programme’s information. For anything I can’t answer, I’ll connect you with our team.",
-        "beginnersYes": "Yes. The Beginner level starts from the basics with “{phase}”, so you don’t need any experience.",
+        "beginnersYes": "Yes. The course starts from the basics with “{phase}”, so you don’t need any experience.",
         "beginnersNo": "{programme} starts at the {level} level. An advisor can suggest where to begin.",
         "levels": "Each level starts at a different phase:",
         "levelsItem": "{level} — starts at “{phase}”",
@@ -1548,7 +1549,7 @@
     "crumb": "Programmes",
     "label": "All programmes",
     "title": "{count, plural, =1 {One career. <mark>One clear path.</mark>} =2 {Two careers. <mark>One clear path each.</mark>} =3 {Three careers. <mark>One clear path each.</mark>} =4 {Four careers. <mark>One clear path each.</mark>} other {# careers. <mark>One clear path each.</mark>}}",
-    "lede": "{levels, select, all {Every programme has three levels — Beginner, Intermediate and Advanced — so you start where you are.} other {Each programme shows the levels it offers, so you start where you are.}}",
+    "lede": "{levels, select, all {Every programme has three levels — Internship (1 month), Intermediate (3 months) and Advanced (6 months) — so you pick the one that fits you.} other {Each programme shows the levels it offers, so you start where you are.}}",
     "listTitle": "The programmes",
     "empty": "Programmes appear here once they're published.",
     "choose": {
@@ -1727,7 +1728,8 @@
     "prerequisites": "Before you start",
     "generated": "Generated on {date}. Details can change; the current version is always at {url}",
     "phases": "Your roadmap",
-    "phaseWeeks": "{level}: {weeks} wks",
+    "phaseWeeks": "{level}: {weeks, plural, one {# week} other {# weeks}}",
+    "levelLength": "{months, plural, one {# month} other {# months}} · {weeks, plural, one {# week} other {# weeks}}",
     "phaseProject": "You build: {project}"
   },
   "errorPage": {
@@ -1971,9 +1973,9 @@
       "level": "level",
       "batch": "batch",
       "who": {
-        "beginner": "No coding needed",
-        "intermediate": "Some experience",
-        "advanced": "Working in the field"
+        "beginner": "Know the basic tools",
+        "intermediate": "No experience needed",
+        "advanced": "No experience needed"
       },
       "levelFee": "{weeks, plural, one {# week} other {# weeks}} · {fee}",
       "levelFeeFrom": "{weeks, plural, one {# week} other {# weeks}} · from {fee}",
@@ -3510,7 +3512,7 @@
       "completed": "Completed"
     },
     "difficulty": {
-      "beginner": "Beginner",
+      "beginner": "Internship",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
     },
@@ -4143,7 +4145,7 @@
     "nextTitle": "Your next step",
     "recommendation": "We recommend {programme} at the {level} level.",
     "level": {
-      "beginner": "Beginner",
+      "beginner": "Internship",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
     },

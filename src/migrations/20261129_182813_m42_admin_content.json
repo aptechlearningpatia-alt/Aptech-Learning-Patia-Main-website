@@ -20351,7 +20351,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true,
-          "default": "'LearnHub'"
+          "default": "'Aptech Learning'"
         },
         "tagline": {
           "name": "tagline",

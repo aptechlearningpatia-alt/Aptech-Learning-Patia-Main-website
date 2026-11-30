@@ -80,8 +80,7 @@ export async function SiteHeader({
           href="/"
           className="flex shrink-0 items-center gap-2.5 font-display text-[1.375rem] leading-none font-bold tracking-[-0.02em] lg:text-[1.4375rem]"
         >
-          <BrandLogo logo={settings.logo} />
-          {instituteName}
+          <BrandLogo logo={settings.logo} name={instituteName} />
         </Link>
 
         <MainNav

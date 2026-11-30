@@ -29,8 +29,7 @@ function Brand({ name, className }: { name: string; className?: string }) {
         className,
       )}
     >
-      <BrandMark className="size-[1.875rem]" />
-      {name}
+      <BrandMark label={name} className="h-11 lg:h-11" />
     </Link>
   )
 }

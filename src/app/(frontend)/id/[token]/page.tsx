@@ -66,8 +66,7 @@ export default async function IdCheckPage({ params }: PageProps<'/id/[token]'>) 
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="flex min-w-0 items-center gap-2 font-display text-[1.1875rem] leading-none font-bold tracking-[-0.02em]">
-              <BrandMark className="size-[1.625rem]" />
-              {brand}
+              <BrandMark label={brand} className="h-11 lg:h-11" />
             </p>
             <p className="inline-flex items-center gap-1.5 rounded-full border border-yellow/55 px-2.5 py-1 text-xs font-bold">
               <span

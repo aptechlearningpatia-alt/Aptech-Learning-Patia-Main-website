@@ -92,7 +92,9 @@ export function Curriculum({
                   </span>
                   <p className="road-write flex flex-wrap items-center gap-2 pr-10" style={line(0)}>
                     <span className="rounded-[0.5rem] bg-tone px-2.5 py-1 text-[0.8125rem] font-semibold text-tone-ink">
-                      {t('weeksRange', { from, to: from + phase.levelWeeks - 1 })}
+                      {phase.levelWeeks === 1
+                        ? t('weekOne', { week: from })
+                        : t('weeksRange', { from, to: from + phase.levelWeeks - 1 })}
                     </span>
                     <span className="annot rounded-[0.5rem] bg-tone-wash px-2.5 py-1 text-tone-deep">
                       {tl(`phaseKind.${phase.kind}`)}
