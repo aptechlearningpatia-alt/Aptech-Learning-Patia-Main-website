@@ -165,7 +165,7 @@ export default buildConfig({
     deleteJobOnComplete: true,
     access: {
       queue: ({ req }) => hasRole(req.user, 'admin', 'staff'),
-      // Admins, or the outside scheduler on the hosted site (MIGRATION.md 2.4).
+      // Admins, or the outside scheduler on the hosted site (MIGRATION.md).
       run: ({ req }) => hasRole(req.user, 'admin') || isSchedulerCall(req.headers),
       cancel: ({ req }) => hasRole(req.user, 'admin'),
     },

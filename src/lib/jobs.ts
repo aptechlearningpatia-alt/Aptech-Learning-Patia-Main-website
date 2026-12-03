@@ -24,7 +24,7 @@ export function sendSoon(payload: Payload, jobIds: (number | string)[]): void {
 }
 
 /**
- * Whether a request is the hosted site's outside scheduler (MIGRATION.md 2.4):
+ * Whether a request is the hosted site's outside scheduler (MIGRATION.md):
  * it carries `Authorization: Bearer <CRON_SECRET>`. Compared in constant time;
  * always false while CRON_SECRET isn't set.
  */

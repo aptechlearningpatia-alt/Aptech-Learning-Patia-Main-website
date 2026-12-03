@@ -64,7 +64,7 @@ export const envSchema = z
     /**
      * Where JOBS_AUTORUN is off (the hosted site), an outside scheduler runs the
      * jobs by calling /api/payload-jobs/run with `Authorization: Bearer <this>`
-     * (MIGRATION.md 2.4). At least 32 characters; without it only admins can.
+     * (MIGRATION.md). At least 32 characters; without it only admins can.
      */
     CRON_SECRET: z.string().min(32).optional(),
 
