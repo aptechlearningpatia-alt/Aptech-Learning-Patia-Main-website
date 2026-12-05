@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
+import { formatIndianMobile, whatsappHref } from '@/lib/contact'
 import { siteLinks } from '@/modules/content/page-content'
 import { FINDER_PATH } from '@/modules/catalog/programmes'
 import { listProgrammes } from '@/modules/catalog/queries'
@@ -13,8 +14,10 @@ const LINK = 'text-ink/80 transition-[color] duration-150 hover:text-ink hover:u
 
 /**
  * The one footer of every public page (M37): the brand and its promise, the
- * programmes, the rest of the site, then the copyright and the policies (each
- * shown only while its page is published). The bottom is left clear for the
+ * programmes, the rest of the site, how to reach the institute (whatever Site
+ * settings holds: phone, WhatsApp, email, address, hours, social profiles),
+ * then the copyright and the policies (each shown only while its page is
+ * published). The bottom is left clear for the
  * floating button and the phone bar.
  */
 export async function SiteFooter({ settings }: { settings: SiteSetting }) {
@@ -68,6 +71,7 @@ export async function SiteFooter({ settings }: { settings: SiteSetting }) {
           />
         )}
         <FooterLinks id="footer-explore" title={t('explore')} links={explore} />
+        <FooterContact settings={settings} />
       </div>
       <div className="container-page flex flex-wrap items-baseline justify-between gap-3 border-t border-rule pt-[1.125rem] pb-44 text-[0.8125rem] text-ink/80">
         <p>{t('copyright', { name })}</p>
@@ -114,5 +118,76 @@ function FooterLinks({
         ))}
       </ul>
     </nav>
+  )
+}
+
+/** Only web addresses become links: the field is free text typed by staff. */
+function isWebLink(url: string): boolean {
+  return /^https:\/\//i.test(url.trim())
+}
+
+/**
+ * How to reach the institute, from Site settings: nothing is made up, and the
+ * column is left out while every detail is empty.
+ */
+async function FooterContact({ settings }: { settings: SiteSetting }) {
+  const t = await getTranslations('footer')
+  const phone = settings.contactPhone?.trim()
+  const whatsapp = settings.whatsappNumber?.trim()
+  const email = settings.contactEmail?.trim()
+  const address = settings.address?.trim()
+  const hours = settings.supportHours?.trim()
+  const social = (settings.socialLinks ?? []).filter((link) => isWebLink(link.url))
+  if (!phone && !whatsapp && !email && !address && !hours && social.length === 0) return null
+
+  return (
+    <section
+      aria-labelledby="footer-contact"
+      className="flex flex-[1_1_15rem] flex-col gap-2.5 text-[0.9375rem]"
+    >
+      <h2 id="footer-contact" className="annot text-yellow">
+        {t('contact')}
+      </h2>
+      <ul className="flex flex-col gap-2.5">
+        {phone && (
+          <li>
+            <a href={`tel:${phone}`} className={LINK}>
+              {formatIndianMobile(phone)}
+            </a>
+          </li>
+        )}
+        {whatsapp && (
+          <li>
+            <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener" className={LINK}>
+              {t('whatsapp')}
+            </a>
+          </li>
+        )}
+        {email && (
+          <li>
+            <a href={`mailto:${email}`} className={`${LINK} break-all`}>
+              {email}
+            </a>
+          </li>
+        )}
+      </ul>
+      {address && (
+        <address className="max-w-[22rem] whitespace-pre-line text-ink/80 not-italic">
+          {address}
+        </address>
+      )}
+      {hours && <p className="text-ink/80">{hours}</p>}
+      {social.length > 0 && (
+        <ul aria-label={t('social')} className="flex flex-wrap gap-x-5 gap-y-2 pt-1.5">
+          {social.map((link) => (
+            <li key={link.url}>
+              <a href={link.url.trim()} target="_blank" rel="noopener" className={LINK}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
