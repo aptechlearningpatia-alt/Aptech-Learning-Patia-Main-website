@@ -17,7 +17,7 @@ export async function seedSiteSettings(payload: Payload): Promise<void> {
       instituteName: 'Aptech Learning',
       tagline:
         'Live online courses in programming, web development, data and cloud, with real projects and feedback.',
-      contactEmail: 'hello@learnhub.local',
+      contactEmail: 'aptechlearning@gmail.com',
       supportHours: 'Mon to Sat, 10 am to 7 pm IST',
       offlinePaymentInstructions:
         'Sample details: replace before going live. Pay by bank transfer to Aptech Learning Sample Account, account 000000000000, IFSC SMPL0000000, and put your enrollment reference in the payment note. Then reply to our email with a screenshot of the payment.',

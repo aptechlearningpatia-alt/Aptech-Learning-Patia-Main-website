@@ -1799,8 +1799,8 @@
       "submit": "Create account",
       "agree": "By continuing you agree to the <terms>Terms</terms> and <privacy>Privacy policy</privacy>.",
       "inboxTitle": "Check your inbox",
-      "inboxBody": "We’ve sent a link to <b>{email}</b>. Open it to confirm your email, then log in. The link works for 48 hours.",
-      "inboxHelp": "Nothing there? Check your spam folder, or send the link again. Already signed up? <login>Log in</login> or <reset>reset your password</reset>.",
+      "inboxBody": "We’ve sent a link to <b>{email}</b>. It can take a minute and may land in your <b>Spam</b> folder, so look there too. Open it to confirm your email, then log in. The link works for 48 hours.",
+      "inboxHelp": "Still nothing in Inbox or Spam? Send the link again. Already signed up? <login>Log in</login> or <reset>reset your password</reset>.",
       "resend": "Send the link again",
       "restart": "Use a different email"
     },
@@ -1820,7 +1820,7 @@
       "lede": "Enter your email and we'll send a link to choose a new password.",
       "submit": "Email me a link",
       "sentTitle": "Check your inbox",
-      "sent": "If {email} has an account, we've sent a link. It works for one hour.",
+      "sent": "If {email} has an account, we've sent a link. It may land in your Spam folder, so look there too. It works for one hour.",
       "back": "Back to log in"
     },
     "reset": {

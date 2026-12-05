@@ -24,12 +24,12 @@ When a step is finished, change its state here, so the next person sees where to
 | Database and file storage on Neon | Done |
 | Website on Vercel, at `https://aptech-learning-patia.vercel.app` | Done |
 | Scheduler for reminders and clean-up | Done |
-| 1.1 Email password | **Open: do this first.** Needs the holder of the sending mailbox |
-| 1.2 Sign in to the admin | Open, needs 1.1 |
-| 1.3 Check the settings and the content | Open, needs 1.2 |
-| 1.4 Continue with Google | Open, optional |
+| 1.1 Email password | Done (5 December): a password-reset email arrived |
+| 1.2 Sign in to the admin | Done (5 December): an admin account's password was reset |
+| 1.3 Check the settings and the content | Done (5 December): settings, contact details, footer and social links are set and the test content is removed. Staff add mentors, learner stories and the final privacy and terms wording in the admin |
+| 1.4 Continue with Google | **Open: do this next** (optional). Waiting for the Google client ID and secret |
 | 1.5 Vercel Pro plan | Open, before Part 2 |
-| Part 2: the domain (2.1 to 2.6) | Open. The domain still shows the old website |
+| Part 2: the domain (2.1 to 2.6) | Open. 2.3 is done (5 December): both domains are added in Vercel. The domain still shows the old website until 2.4 |
 | Part 3: after the launch | Open |
 
 Plan about an hour for Part 1 and an hour for Part 2, plus up to a day for the domain change
